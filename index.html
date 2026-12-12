@@ -2,14 +2,13 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="프랭클린 플래너" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="theme-color" content="#111827" />
   <title>프랭클린 플래너 v8 — iPad Pro & A4 Print Edition</title>
   <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
-  <link id="dynamic-manifest" rel="manifest" href="" />
   <style>
     /* =========================================================================
        1. 디자인 토큰 (Warm Paper & High-Contrast Editorial UI)
@@ -68,7 +67,10 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      height: 100%; height: 100dvh; width: 100%;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
       font-size: var(--base-font);
       line-height: 1.6;
@@ -105,21 +107,21 @@
        2. 앱 셸 (좌측 고정 원스크린 사이드바 + 우측 메인 뷰)
     ========================================================================= */
     .app-shell {
+      position: fixed;
+      inset: 0;
       display: flex;
-      height: 100%; height: 100dvh; width: 100vw;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
     }
 
-    /* 좌측 사이드바: 768px 아이패드 가로 한 화면에 스크롤 없이 11개 메뉴 + 유틸리티 배치 */
+    /* 좌측 사이드바: 아이패드 가로 한 화면에 스크롤 없이 11개 메뉴 + 유틸리티 배치 */
     .sidebar {
       width: var(--sidebar-w); flex-shrink: 0;
       background: var(--sidebar-bg); color: var(--sidebar-text);
       display: flex; flex-direction: column; justify-content: space-between;
       border-right: 1px solid rgba(255,255,255,0.08);
-      padding-top: calc(10px + env(safe-area-inset-top));
-      padding-bottom: calc(8px + env(safe-area-inset-bottom));
-      padding-left: calc(10px + env(safe-area-inset-left));
-      padding-right: 10px;
+      padding: 12px 10px 10px 10px;
       user-select: none; overflow: hidden; z-index: 30;
     }
     .sb-top {
@@ -208,15 +210,11 @@
     ========================================================================= */
     .main-area {
       flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%;
-      padding-right: env(safe-area-inset-right);
       overflow: hidden;
     }
     .view-header {
       background: #FFFFFF; border-bottom: 1px solid var(--border-warm);
-      padding-top: calc(10px + env(safe-area-inset-top));
-      padding-bottom: 10px;
-      padding-left: 18px;
-      padding-right: 18px;
+      padding: 11px 18px;
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; flex-wrap: wrap; flex-shrink: 0;
     }
@@ -224,7 +222,7 @@
     .view-title { font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
     .view-body {
       flex: 1; overflow-y: auto;
-      padding: 14px 18px calc(28px + env(safe-area-inset-bottom));
+      padding: 14px 18px 28px 18px;
       -webkit-overflow-scrolling: touch;
     }
     .container { max-width: 1440px; margin: 0 auto; }
@@ -386,7 +384,7 @@
     }
     .cal-day-num:hover { background: rgba(15,23,42,0.08); text-decoration: underline; }
 
-    /* 월간 달력 내부 완전 투명 입력창 (흰색 박스 완전 제거, placeholder 없음) */
+    /* 월간 달력 내부 완전 투명 입력창 */
     .cal-note-area {
       width: 100%; min-height: 48px; padding: 2px 0; font-size: 12.5px; line-height: 1.45;
       color: var(--ink); font-weight: 500;
@@ -552,6 +550,7 @@
         display: none !important;
       }
       html, body {
+        position: static !important;
         height: auto !important;
         width: 100% !important;
         overflow: visible !important;
@@ -561,6 +560,7 @@
         line-height: 1.45 !important;
       }
       .app-shell, .main-area, #view-root, .view-body, .container {
+        position: static !important;
         display: block !important;
         height: auto !important;
         width: 100% !important;
@@ -591,7 +591,6 @@
       .daily-linked-banner { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin-bottom: 8px !important; }
       .year-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
 
-      /* 월간·주간 달력 7열 균등 고정 그리드 */
       .cal-grid-7 {
         display: grid !important;
         grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
@@ -805,12 +804,11 @@
         <div class="card">
           <div class="card-title" style="margin-bottom:6px;">아이패드 홈 화면에 앱으로 설치하기</div>
           <p class="card-sub" style="line-height:1.6; margin-bottom:10px;">
-            1. Safari에서 이 파일을 엽니다.<br/>
+            1. Safari에서 이 페이지를 엽니다.<br/>
             2. 상단 공유 버튼(네모+위화살표)을 누릅니다.<br/>
-            3. <strong>'홈 화면에 추가'</strong>를 선택하면 전체 화면 앱으로 실행됩니다.
+            3. <strong>'홈 화면에 추가'</strong>를 선택하면 앱으로 실행됩니다.
           </p>
           <div class="row">
-            <button id="btn-dl-manifest" class="btn btn-outline btn-sm">manifest.json 저장</button>
             <button id="btn-dl-icon" class="btn btn-outline btn-sm">앱 아이콘(512px) 저장</button>
           </div>
         </div>
@@ -943,6 +941,14 @@
 
       function autoResizeAllVisible() {
         document.querySelectorAll('textarea').forEach(autoResizeTextarea);
+      }
+
+      function syncViewportLock() {
+        try {
+          window.scrollTo(0, 0);
+          document.documentElement.style.height = window.innerHeight + 'px';
+          document.body.style.height = window.innerHeight + 'px';
+        } catch (e) {}
       }
 
       /* =======================================================================
@@ -1343,7 +1349,7 @@
       }
 
       /* =======================================================================
-         6. [모듈 2] 주간 계획 (카드 클릭 시 강제 이동 없음, 직접 입력/체크/삭제)
+         6. [모듈 2] 주간 계획
       ======================================================================= */
       function renderWeeklyView(root) {
         const mon = getMondayOf(currentWeekAnchor);
@@ -1442,7 +1448,7 @@
       }
 
       /* =======================================================================
-         7. [모듈 3] 월간 달력 (흰색 박스 완전 제거, 투명 입력, placeholder 없음)
+         7. [모듈 3] 월간 달력
       ======================================================================= */
       function renderMonthlyView(root) {
         const mk = `${currentMonthYear}-${String(currentMonthNum).padStart(2, '0')}`;
@@ -1504,7 +1510,7 @@
       }
 
       /* =======================================================================
-         8. [모듈 4] 연간 달력 (12개월 미니 달력 + 요일 행 + 주말 색상)
+         8. [모듈 4] 연간 달력
       ======================================================================= */
       function renderYearlyView(root) {
         const ms = (appData.yearly.milestones || []).filter(m => String(m.date || '').startsWith(String(currentYearNum)));
@@ -1578,7 +1584,7 @@
       }
 
       /* =======================================================================
-         9. [모듈 5] 사명·가치·목표(일자별 실천사항)·버킷리스트
+         9. [모듈 5] 사명·가치·목표·버킷리스트
       ======================================================================= */
       function renderMissionView(root) {
         const m = appData.mission;
@@ -1919,7 +1925,7 @@
       }
 
       /* =======================================================================
-         12. [모듈 8] 차량 관리 (프로필, 소모품 교체 주기, 주유/연비)
+         12. [모듈 8] 차량 관리
       ======================================================================= */
       function renderVehicleView(root) {
         const v = appData.vehicle;
@@ -2006,7 +2012,7 @@
       }
 
       /* =======================================================================
-         13. [모듈 9] 주요 정보 관리 (Executive Vault UI)
+         13. [모듈 9] 주요 정보 관리
       ======================================================================= */
       const VAULT_SCHEMAS = {
         '금융·계좌': [
@@ -2103,7 +2109,7 @@
       }
 
       /* =======================================================================
-         14. [모듈 10] 연락처 (심플 주소록 — 고객상담관리와 완전 분리)
+         14. [모듈 10] 연락처
       ======================================================================= */
       function renderContactsView(root) {
         const groups = ['전체', '가족/지인', '업무', '거래처', '기타'];
@@ -2175,7 +2181,7 @@
       }
 
       /* =======================================================================
-         15. [모듈 11] 고객상담관리 (전용 CRM — 학생등록·부동산·행정사건·기타)
+         15. [모듈 11] 고객상담관리 (CRM)
       ======================================================================= */
       const CRM_SCHEMAS = {
         '학생등록 상담': [
@@ -2362,10 +2368,9 @@
       }
 
       /* =======================================================================
-         17. 이벤트 위임 (Clean Event Delegation — 따옴표 오류 원천 차단)
+         17. 이벤트 위임
       ======================================================================= */
       function bindGlobalEvents() {
-        // 사이드바 메뉴 클릭
         document.getElementById('sb-nav').addEventListener('click', (e) => {
           const btn = e.target.closest('.sb-item');
           if (btn && btn.dataset.view) switchView(btn.dataset.view);
@@ -2373,7 +2378,6 @@
 
         document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
 
-        // 상단 검색 & 하단 유틸리티
         document.getElementById('btn-open-search').addEventListener('click', () => {
           document.getElementById('search-modal').classList.add('open');
           const inp = document.getElementById('global-search-input');
@@ -2402,6 +2406,7 @@
             URL.revokeObjectURL(url);
             showToast('JSON 백업 파일이 다운로드되었습니다.');
           } catch (e) { showToast('백업 파일 생성에 실패했습니다.'); }
+          setTimeout(syncViewportLock, 150);
         });
 
         document.getElementById('btn-import-json').addEventListener('click', () => {
@@ -2410,7 +2415,7 @@
 
         document.getElementById('import-file-input').addEventListener('change', (e) => {
           const file = e.target.files?.[0];
-          if (!file) return;
+          if (!file) { syncViewportLock(); return; }
           const reader = new FileReader();
           reader.onload = (ev) => {
             try {
@@ -2421,12 +2426,12 @@
               renderCurrentView();
               showToast('백업 데이터를 성공적으로 복원했습니다.');
             } catch (err) { showToast('올바른 JSON 백업 파일이 아닙니다.'); }
+            setTimeout(syncViewportLock, 120);
           };
           reader.readAsText(file);
           e.target.value = '';
         });
 
-        // 설정 변경
         ['set-font-size', 'set-density', 'set-sidebar-w', 'set-swap-daily'].forEach(id => {
           document.getElementById(id).addEventListener('change', () => {
             appData.settings.fontSize = document.getElementById('set-font-size').value;
@@ -2439,16 +2444,6 @@
           });
         });
 
-        // PWA 파일 다운로드
-        document.getElementById('btn-dl-manifest').addEventListener('click', () => {
-          try {
-            const m = { name: '프랭클린 플래너 v8', short_name: '프랭클린', start_url: './franklin_planner.html', display: 'standalone', background_color: '#F5F3EE', theme_color: '#111827' };
-            const url = URL.createObjectURL(new Blob([JSON.stringify(m, null, 2)], { type: 'application/json' }));
-            const a = document.createElement('a'); a.href = url; a.download = 'manifest.json';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-            showToast('manifest.json 저장 완료');
-          } catch (e) {}
-        });
         document.getElementById('btn-dl-icon').addEventListener('click', () => {
           try {
             const dataUrl = generateIconDataUrl(512);
@@ -2459,7 +2454,6 @@
           } catch (e) {}
         });
 
-        // 모달 닫기
         document.addEventListener('click', (e) => {
           const closeBtn = e.target.closest('[data-close-modal]');
           if (closeBtn) {
@@ -2470,7 +2464,6 @@
           }
         });
 
-        // 단축키 Cmd/Ctrl+K
         document.addEventListener('keydown', (e) => {
           if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
@@ -2480,7 +2473,10 @@
           }
         });
 
-        // 메인 영역 클릭 이벤트 위임
+        window.addEventListener('resize', syncViewportLock);
+        window.addEventListener('orientationchange', () => setTimeout(syncViewportLock, 150));
+        window.addEventListener('focus', syncViewportLock);
+
         document.addEventListener('click', handleActionClick);
         document.addEventListener('input', handleActionInput);
         document.addEventListener('change', handleActionChange);
@@ -2514,7 +2510,6 @@
           return;
         }
 
-        // 일일 액션
         if (act === 'daily-offset') { currentDailyDate = offsetDate(currentDailyDate, Number(el.dataset.delta)); renderCurrentView(); return; }
         if (act === 'daily-today') { currentDailyDate = getTodayStr(); renderCurrentView(); return; }
         if (act === 'cycle-quick-prio') {
@@ -2556,7 +2551,6 @@
         if (act === 'set-log-tab') { currentLogTab = el.dataset.cat; renderCurrentView(); return; }
         if (act === 'append-quick-log') { appendQuickLog(); return; }
 
-        // 목표 실천사항 토글 (전 모듈 연동)
         if (act === 'toggle-goal-action') {
           const g = appData.mission.goals.find(x => x.id === el.dataset.goalId);
           const a = g?.actions?.find(x => x.id === el.dataset.actionId);
@@ -2568,7 +2562,6 @@
           return;
         }
 
-        // 주간 액션
         if (act === 'week-offset') { currentWeekAnchor = offsetDate(currentWeekAnchor, Number(el.dataset.delta)); renderCurrentView(); return; }
         if (act === 'week-today') { currentWeekAnchor = getTodayStr(); renderCurrentView(); return; }
         if (act === 'add-weekly-rock') {
@@ -2595,7 +2588,6 @@
           saveData(); renderCurrentView(); return;
         }
 
-        // 월간/연간 네비
         if (act === 'month-offset') {
           const dt = new Date(currentMonthYear, currentMonthNum - 1 + Number(el.dataset.delta), 1);
           currentMonthYear = dt.getFullYear(); currentMonthNum = dt.getMonth() + 1;
@@ -2620,7 +2612,6 @@
           saveData(); renderCurrentView(); return;
         }
 
-        // 사명/가치/목표/버킷
         if (act === 'add-core-value') {
           const title = document.getElementById('val-title-in')?.value.trim();
           const desc = document.getElementById('val-desc-in')?.value.trim();
@@ -2678,7 +2669,6 @@
           saveData(); renderCurrentView(); return;
         }
 
-        // 노트
         if (act === 'add-note') {
           const n = { id: uid(), title: '새 노트', tags: '', body: '', sketches: [], updatedAt: getTodayStr() };
           appData.notes.unshift(n); activeNoteId = n.id;
@@ -2698,7 +2688,6 @@
           saveData(); renderCurrentView(); return;
         }
 
-        // 재무
         if (act === 'add-tx') {
           const date = document.getElementById('fin-date')?.value || getTodayStr();
           const type = document.getElementById('fin-type')?.value;
@@ -2714,7 +2703,6 @@
           saveData(); renderCurrentView(); return;
         }
 
-        // 차량
         if (act === 'add-consumable') {
           const name = document.getElementById('veh-con-name')?.value.trim();
           const intervalKm = Number(document.getElementById('veh-con-int')?.value || 10000);
@@ -2752,7 +2740,6 @@
           saveData(); renderCurrentView(); return;
         }
 
-        // 주요 정보
         if (act === 'set-vault-cat') { vaultCatFilter = el.dataset.cat; renderCurrentView(); return; }
         if (act === 'add-vault-item') {
           const schema = VAULT_SCHEMAS[vaultCatFilter] || [];
@@ -2773,7 +2760,6 @@
           saveData(); renderCurrentView(); return;
         }
 
-        // 연락처
         if (act === 'set-contact-group') { contactGroupFilter = el.dataset.group; renderCurrentView(); return; }
         if (act === 'add-contact') {
           const name = document.getElementById('ct-name')?.value.trim();
@@ -2794,7 +2780,6 @@
           saveData(); renderCurrentView(); return;
         }
 
-        // 고객상담관리 (CRM)
         if (act === 'set-crm-filter') { crmTypeFilter = el.dataset.type; activeCrmId = null; renderCurrentView(); return; }
         if (act === 'select-crm') { activeCrmId = el.dataset.id; renderCurrentView(); return; }
         if (act === 'add-crm-item') {
@@ -2970,7 +2955,7 @@
       }
 
       /* =======================================================================
-         18. 안전한 동적 PWA 아이콘 & 매니페스트 초기화
+         18. 홈 화면 아이콘 초기화
       ======================================================================= */
       function generateIconDataUrl(size) {
         try {
@@ -2994,24 +2979,15 @@
         } catch (e) { return ''; }
       }
 
-      function initDynamicPWA() {
+      function initAppleIcon() {
         try {
           const icon180 = generateIconDataUrl(180);
-          const icon512 = generateIconDataUrl(512);
           if (icon180) document.getElementById('dynamic-apple-icon').href = icon180;
-          const manifest = {
-            name: '프랭클린 플래너 v8', short_name: '프랭클린',
-            start_url: './franklin_planner.html', display: 'standalone',
-            background_color: '#F5F3EE', theme_color: '#111827',
-            icons: icon512 ? [{ src: icon512, sizes: '512x512', type: 'image/png' }] : []
-          };
-          const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
-          document.getElementById('dynamic-manifest').href = blobUrl;
         } catch (e) {}
       }
 
       /* =======================================================================
-         19. 즉시 초기화 (샌드박스 iframe 및 iPad Safari 100% 보장)
+         19. 즉시 초기화
       ======================================================================= */
       let initialized = false;
       function init() {
@@ -3023,7 +2999,8 @@
           bindGlobalEvents();
           updateSidebarBadge();
           renderCurrentView();
-          initDynamicPWA();
+          initAppleIcon();
+          syncViewportLock();
         } catch (err) {
           console.error('초기화 오류:', err);
           showToast('초기화 중 오류가 발생했습니다.');
