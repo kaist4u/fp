@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="프랭클린 플래너" />
+  <meta name="theme-color" content="#111827" />
+  <title>프랭클린 플래너 v8 — iPad Pro & A4 Print Edition</title>
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="dynamic-manifest" rel="manifest" href="" />
+  <style>
+    /* =========================================================================
+       1. 디자인 토큰 (Warm Paper & High-Contrast Editorial UI)
+    ========================================================================= */
+    :root {
+      --bg-paper: #F5F3EE;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8F7F4;
+      --border-warm: #D5D2C8;
+      --border-strong: #B8B3A6;
+      --ink: #0F172A;
+      --ink-muted: #475569;
+      --ink-light: #64748B;
+
+      /* 고대비 다크 네이비 가죽 사이드바 */
+      --sidebar-bg: #111827;
+      --sidebar-hover: #1E293B;
+      --sidebar-active: #273449;
+      --sidebar-text: #F8FAFC;
+      --sidebar-group: #CBD5E1;
+      --sidebar-div: rgba(255, 255, 255, 0.12);
+
+      /* 포인트 컬러 */
+      --burgundy: #881337;
+      --burgundy-soft: #FDF2F4;
+      --gold: #B45309;
+      --gold-bright: #D97706;
+      --gold-soft: #FFFBEB;
+      --navy: #0F172A;
+
+      /* 주말 컬러 */
+      --sat-text: #1D4ED8;
+      --sat-bg: #EFF6FF;
+      --sun-text: #DC2626;
+      --sun-bg: #FEF2F2;
+
+      /* 상태 컬러 */
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --info: #1D4ED8;
+      --info-bg: #DBEAFE;
+
+      /* 동적 설정 변수 */
+      --base-font: 15px;
+      --sidebar-w: 230px;
+      --pad-card: 15px;
+      --gap-grid: 14px;
+      --radius-sm: 6px;
+      --radius-md: 9px;
+      --radius-lg: 12px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-modal: 0 20px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%; width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: var(--base-font);
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--bg-paper);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit; font-size: inherit; color: inherit;
+      cursor: pointer; border: none; background: transparent;
+      transition: background 0.14s, color 0.14s, border-color 0.14s, opacity 0.14s;
+    }
+    input, textarea, select {
+      font-family: inherit; font-size: inherit; color: var(--ink);
+      background: #FFFFFF; border: 1px solid var(--border-warm);
+      border-radius: var(--radius-sm); padding: 7px 10px; outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--burgundy);
+      box-shadow: 0 0 0 2px rgba(136, 19, 55, 0.12);
+    }
+    textarea {
+      resize: none; overflow: hidden; line-height: 1.55; width: 100%;
+      display: block;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+    .full-text { white-space: pre-wrap; word-break: break-word; }
+
+    /* =========================================================================
+       2. 앱 셸 (좌측 고정 원스크린 사이드바 + 우측 메인 뷰)
+    ========================================================================= */
+    .app-shell {
+      display: flex; height: 100vh; width: 100vw;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* 좌측 사이드바: 768px 아이패드 가로 한 화면에 스크롤 없이 11개 메뉴 + 유틸리티 배치 */
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      background: var(--sidebar-bg); color: var(--sidebar-text);
+      display: flex; flex-direction: column; justify-content: space-between;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 10px 8px;
+      user-select: none; overflow: hidden; z-index: 30;
+    }
+    .sb-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 2px 4px 8px; border-bottom: 1px solid var(--sidebar-div);
+      margin-bottom: 6px;
+    }
+    .sb-brand {
+      display: flex; align-items: center; gap: 7px;
+      font-weight: 800; font-size: 14px; letter-spacing: 0.06em; color: #FFFFFF;
+    }
+    .sb-brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: linear-gradient(135deg, #F59E0B, #B45309);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+    }
+    .sb-search-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 8px; border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1); color: #F8FAFC;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .sb-search-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .sb-nav {
+      flex: 1; display: flex; flex-direction: column; justify-content: flex-start;
+      gap: 2px; overflow-y: auto; scrollbar-width: none;
+    }
+    .sb-nav::-webkit-scrollbar { display: none; }
+    .sb-group-label {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--sidebar-group); padding: 6px 8px 2px; text-transform: uppercase;
+    }
+    .sb-item {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; height: 33px; padding: 0 9px; border-radius: 7px;
+      color: var(--sidebar-text); font-size: 13px; font-weight: 600;
+      text-align: left;
+    }
+    .sb-item:hover { background: var(--sidebar-hover); }
+    .sb-item.active {
+      background: var(--sidebar-active); color: #FFFFFF;
+      box-shadow: inset 3px 0 0 #F59E0B;
+    }
+    .sb-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sb-item-left svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.92; }
+    .sb-badge {
+      background: var(--burgundy); color: #FFFFFF;
+      font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sb-footer {
+      border-top: 1px solid var(--sidebar-div); padding-top: 7px; margin-top: 4px;
+    }
+    .sb-util-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 6px;
+    }
+    .sb-util-btn {
+      height: 29px; border-radius: 6px; background: rgba(255,255,255,0.08);
+      color: #F1F5F9; font-size: 11.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .sb-util-btn:hover { background: rgba(255,255,255,0.16); }
+    .sb-save-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 10.5px; color: #CBD5E1; padding: 0 2px;
+    }
+    .save-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: #22C55E; margin-right: 5px;
+    }
+
+    /* 모바일/좁은 화면 사이드바 토글 */
+    .mobile-menu-btn {
+      display: none; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--navy); color: #FFFFFF; margin-right: 8px;
+    }
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 25;
+    }
+
+    /* =========================================================================
+       3. 메인 영역 및 공통 컴포넌트
+    ========================================================================= */
+    .main-area {
+      flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%;
+      overflow: hidden;
+    }
+    .view-header {
+      background: #FFFFFF; border-bottom: 1px solid var(--border-warm);
+      padding: 10px 18px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; flex-shrink: 0;
+    }
+    .view-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .view-title { font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+    .view-body {
+      flex: 1; overflow-y: auto; padding: 14px 18px 28px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .container { max-width: 1440px; margin: 0 auto; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md); padding: var(--pad-card);
+      box-shadow: var(--shadow-card);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px; padding-bottom: 8px;
+      border-bottom: 1px solid #ECE9E2; flex-wrap: wrap;
+    }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .card-sub { font-size: 12px; color: var(--ink-muted); }
+
+    /* 그리드 & 스택 */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-grid); align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-grid); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap-grid); }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 7px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* 버튼 */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 12px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700;
+      min-height: 34px; white-space: nowrap;
+    }
+    .btn-sm { padding: 4px 9px; font-size: 12px; min-height: 28px; }
+    .btn-xs { padding: 2px 7px; font-size: 11.5px; min-height: 24px; }
+    .btn-primary { background: var(--navy); color: #FFFFFF; }
+    .btn-primary:hover { background: #1F2937; }
+    .btn-burgundy { background: var(--burgundy); color: #FFFFFF; }
+    .btn-burgundy:hover { background: #6B0F2B; }
+    .btn-gold { background: var(--gold); color: #FFFFFF; }
+    .btn-gold:hover { background: #92400E; }
+    .btn-outline { background: #FFFFFF; border: 1px solid var(--border-strong); color: var(--ink); }
+    .btn-outline:hover { background: var(--bg-subtle); }
+    .btn-ghost { background: transparent; color: var(--ink-muted); }
+    .btn-ghost:hover { background: rgba(17,24,39,0.06); color: var(--ink); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-danger:hover { background: #FECACA; }
+
+    /* 배지 */
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 7px;
+      border-radius: 99px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .badge-burgundy { background: var(--burgundy-soft); color: var(--burgundy); }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); }
+    .badge-info { background: var(--info-bg); color: var(--info); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-muted { background: #ECEAE4; color: var(--ink-muted); }
+
+    /* 주말 색상 */
+    .sat-text { color: var(--sat-text) !important; }
+    .sun-text { color: var(--sun-text) !important; }
+    .sat-cell { background: var(--sat-bg) !important; border-color: #BFDBFE !important; }
+    .sun-cell { background: var(--sun-bg) !important; border-color: #FECACA !important; }
+
+    /* 탭 바 */
+    .tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 5px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 700;
+      background: var(--bg-subtle); color: var(--ink-muted); border: 1px solid transparent;
+    }
+    .tab-btn:hover { background: #ECEAE4; color: var(--ink); }
+    .tab-btn.active { background: var(--navy); color: #FFFFFF; }
+    .tab-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--gold-bright); margin-left: 4px; vertical-align: middle;
+    }
+
+    /* =========================================================================
+       4. 일일 계획·기록 전용 스타일
+    ========================================================================= */
+    .daily-linked-banner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
+    }
+    .linked-box {
+      background: #FFFFFF; border: 1px solid var(--border-warm); border-left: 4px solid var(--gold);
+      border-radius: var(--radius-md); padding: 10px 13px; box-shadow: var(--shadow-card);
+    }
+    .linked-box.goal-box { border-left-color: var(--burgundy); }
+
+    .prio-pill {
+      width: 26px; height: 26px; border-radius: 6px; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .prio-A { background: var(--burgundy); color: #FFFFFF; }
+    .prio-B { background: var(--gold); color: #FFFFFF; }
+    .prio-C { background: #475569; color: #FFFFFF; }
+
+    .task-row {
+      display: flex; align-items: flex-start; gap: 7px; padding: 7px 8px;
+      border-radius: 8px; background: var(--bg-subtle); border: 1px solid #ECEAE4;
+    }
+    .task-status-btn {
+      width: 24px; height: 24px; border-radius: 6px; font-size: 14px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      background: #FFFFFF; border: 1px solid var(--border-strong);
+    }
+    .task-status-done { background: var(--success-bg); color: var(--success); border-color: #86EFAC; }
+    .task-status-moved { background: var(--info-bg); color: var(--info); border-color: #93C5FD; }
+    .task-status-cancel { background: #E5E7EB; color: #6B7280; }
+    .task-input-inline {
+      flex: 1; background: transparent; border: none; padding: 2px 4px; font-weight: 600;
+      min-width: 0;
+    }
+    .task-input-inline:focus { background: #FFFFFF; box-shadow: 0 0 0 1px var(--burgundy); }
+    .task-done-text { text-decoration: line-through; color: var(--ink-light); }
+
+    .tb-row {
+      display: flex; align-items: flex-start; gap: 8px; padding: 4px 6px;
+      border-bottom: 1px dashed #E5E2DA; border-radius: 6px;
+    }
+    .tb-row.current-hour {
+      background: var(--gold-soft); border-left: 3px solid var(--gold-bright);
+    }
+    .tb-hour {
+      width: 48px; flex-shrink: 0; font-size: 12px; font-weight: 800;
+      color: var(--ink-muted); padding-top: 5px; font-variant-numeric: tabular-nums;
+    }
+    .tb-input {
+      flex: 1; background: transparent; border: none; padding: 4px 6px; font-size: 13px;
+    }
+    .tb-input:focus { background: #FFFFFF; box-shadow: 0 0 0 1px var(--gold); }
+
+    .progress-track {
+      width: 110px; height: 8px; background: #E5E2DA; border-radius: 99px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--burgundy); transition: width 0.25s; }
+
+    /* =========================================================================
+       5. 주간·월간·연간 달력 스타일
+    ========================================================================= */
+    .cal-grid-7 {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px;
+    }
+    .cal-dow-header {
+      text-align: center; font-size: 12.5px; font-weight: 800; padding: 6px 4px;
+      background: #FFFFFF; border: 1px solid var(--border-warm); border-radius: 7px;
+    }
+    .cal-cell {
+      min-height: 118px; padding: 7px 8px; border-radius: var(--radius-md);
+      background: #FFFFFF; border: 1px solid var(--border-warm);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .cal-cell.today { border: 2px solid var(--gold-bright) !important; box-shadow: inset 0 0 0 1px var(--gold-bright); }
+    .cal-cell.other-month { opacity: 0.32; background: var(--bg-subtle); }
+    .cal-day-num {
+      font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums;
+      cursor: pointer; padding: 2px 6px; border-radius: 5px;
+      display: inline-block; transition: background 0.14s, text-decoration 0.14s;
+    }
+    .cal-day-num:hover { background: rgba(15,23,42,0.08); text-decoration: underline; }
+
+    /* 월간 달력 내부 완전 투명 입력창 (흰색 박스 완전 제거, placeholder 없음) */
+    .cal-note-area {
+      width: 100%; min-height: 48px; padding: 2px 0; font-size: 12.5px; line-height: 1.45;
+      color: var(--ink); font-weight: 500;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    .cal-note-area:focus {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    /* 주간 7일 보드 내부 직접 입력 */
+    .weekly-inline-input {
+      width: 100%; min-height: 28px; padding: 3px 4px; font-size: 12px;
+      background: transparent; border: none; border-bottom: 1px dashed var(--border-strong);
+      border-radius: 0; box-shadow: none; margin-top: auto;
+    }
+    .weekly-inline-input:focus {
+      background: transparent; border-bottom: 1.5px solid var(--burgundy); box-shadow: none;
+    }
+    .weekly-task-row {
+      display: flex; align-items: flex-start; gap: 5px; font-size: 12px; line-height: 1.4;
+    }
+    .weekly-chk {
+      width: 17px; height: 17px; border-radius: 4px; font-size: 10px; font-weight: 800;
+      border: 1px solid var(--border-strong); background: rgba(255,255,255,0.75);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .weekly-chk.done { background: var(--success-bg); color: var(--success); border-color: #86EFAC; }
+
+    /* 연간 12개월 미니 달력 */
+    .year-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .mini-month {
+      background: #FFFFFF; border: 1px solid var(--border-warm); border-radius: var(--radius-md);
+      padding: 10px; box-shadow: var(--shadow-card);
+    }
+    .mini-month-head {
+      font-size: 14px; font-weight: 800; margin-bottom: 6px; padding-bottom: 4px;
+      border-bottom: 1px solid #ECEAE4; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .mini-month-head:hover { color: var(--burgundy); }
+    .mini-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+    .mini-dow { font-size: 10.5px; font-weight: 800; padding: 2px 0; color: var(--ink-muted); }
+    .mini-day {
+      font-size: 11.5px; padding: 3px 0; border-radius: 5px; cursor: pointer;
+      position: relative; font-variant-numeric: tabular-nums; font-weight: 600;
+    }
+    .mini-day:hover { background: var(--bg-subtle); }
+    .mini-day.is-today { background: var(--gold); color: #FFFFFF !important; font-weight: 800; }
+    .mini-day.has-data::after {
+      content: ""; position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%);
+      width: 4px; height: 4px; border-radius: 50%; background: var(--burgundy);
+    }
+    .mini-day.is-today.has-data::after { background: #FFFFFF; }
+
+    /* =========================================================================
+       6. 주요 정보 관리 (Executive Vault) & CRM & 재무 & 차량 & 노트
+    ========================================================================= */
+    .vault-banner {
+      background: linear-gradient(135deg, #111827 0%, #1E293B 100%);
+      color: #F8FAFC; border-radius: var(--radius-md); padding: 14px 18px;
+      border: 1px solid #334155; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .vault-card {
+      background: #FFFFFF; border: 1px solid var(--border-warm); border-top: 3px solid var(--navy);
+      border-radius: var(--radius-md); padding: 13px; box-shadow: var(--shadow-card);
+    }
+    .vault-field {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 8px; background: var(--bg-subtle); border-radius: 6px; margin-top: 6px;
+    }
+
+    .kpi-card {
+      background: #FFFFFF; border: 1px solid var(--border-warm); border-radius: var(--radius-md);
+      padding: 13px 15px; box-shadow: var(--shadow-card);
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+    .kpi-val { font-size: 21px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .bar-track { flex: 1; height: 10px; background: #ECEAE4; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--burgundy); border-radius: 99px; }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data-table th, table.data-table td {
+      padding: 8px 10px; text-align: left; border-bottom: 1px solid #ECEAE4;
+    }
+    table.data-table th { background: var(--bg-subtle); font-weight: 800; color: var(--ink-muted); font-size: 12px; }
+
+    /* 노트 캔버스 */
+    .sketch-wrap {
+      border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+      background: #FFFFFF; overflow: hidden;
+    }
+    #note-canvas { display: block; width: 100%; height: 240px; touch-action: none; cursor: crosshair; }
+
+    /* =========================================================================
+       7. 모달 & 토스트 & 인쇄 & 반응형
+    ========================================================================= */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.52);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #FFFFFF; border-radius: var(--radius-lg); width: 100%; max-width: 620px;
+      max-height: 88vh; display: flex; flex-direction: column; box-shadow: var(--shadow-modal);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 13px 18px; border-bottom: 1px solid var(--border-warm);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 11px 18px; border-top: 1px solid var(--border-warm);
+      display: flex; justify-content: flex-end; gap: 8px; background: var(--bg-subtle);
+    }
+
+    #toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #111827; color: #FFFFFF; padding: 9px 18px; border-radius: 99px;
+      font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s; z-index: 200; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media screen and (max-width: 1024px) {
+      .year-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media screen and (max-width: 860px) {
+      .mobile-menu-btn { display: inline-flex; }
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0;
+        transform: translateX(-105%); transition: transform 0.22s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .grid-2, .grid-3, .grid-4, .daily-linked-banner { grid-template-columns: 1fr; }
+      .year-grid { grid-template-columns: repeat(2, 1fr); }
+      .cal-grid-7 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* =========================================================================
+       8. A4 인쇄 레이아웃 전면 최적화 (@media print)
+    ========================================================================= */
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .sidebar, .sidebar-backdrop, .no-print, .mobile-menu-btn,
+      .modal-overlay, #toast {
+        display: none !important;
+      }
+      html, body {
+        height: auto !important;
+        width: 100% !important;
+        overflow: visible !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 11.5px !important;
+        line-height: 1.45 !important;
+      }
+      .app-shell, .main-area, #view-root, .view-body, .container {
+        display: block !important;
+        height: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .view-header {
+        border: none !important;
+        border-bottom: 2px solid #0F172A !important;
+        padding: 0 0 8px 0 !important;
+        margin-bottom: 10px !important;
+        background: #FFFFFF !important;
+      }
+      .view-title { font-size: 16px !important; }
+      .card, .vault-card, .kpi-card, .linked-box, .mini-month {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 4px !important;
+        padding: 8px 10px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .grid-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+      .grid-3 { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+      .daily-linked-banner { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin-bottom: 8px !important; }
+      .year-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
+
+      /* 월간·주간 달력 7열 균등 고정 그리드 */
+      .cal-grid-7 {
+        display: grid !important;
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        gap: 3px !important;
+        width: 100% !important;
+      }
+      .cal-dow-header {
+        padding: 4px 2px !important;
+        font-size: 11px !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 3px !important;
+      }
+      .cal-cell {
+        min-height: 90px !important;
+        height: auto !important;
+        padding: 4px 5px !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 3px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        overflow: visible !important;
+      }
+      .cal-cell.today { border: 1.5px solid #B45309 !important; box-shadow: none !important; }
+      .cal-day-num { font-size: 11.5px !important; padding: 0 !important; }
+      .cal-note-area {
+        min-height: 24px !important;
+        font-size: 10px !important;
+        line-height: 1.35 !important;
+        overflow: visible !important;
+      }
+      input, textarea, select {
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 1px 0 !important;
+        overflow: visible !important;
+      }
+      table.data-table { border-collapse: collapse !important; width: 100% !important; }
+      table.data-table th, table.data-table td {
+        border: 1px solid #CBD5E1 !important;
+        padding: 5px 6px !important;
+        font-size: 10.5px !important;
+      }
+      tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- 좌측 고정 원스크린 사이드바 -->
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="sb-top">
+          <div class="sb-brand"><span class="sb-brand-dot"></span>FRANKLIN</div>
+          <button id="btn-open-search" class="sb-search-btn" title="전체 통합 검색">⌘K 검색</button>
+        </div>
+
+        <nav class="sb-nav" id="sb-nav">
+          <div class="sb-group-label">실행</div>
+          <button class="sb-item active" data-view="daily">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              일일 계획·기록
+            </span>
+            <span id="sb-today-badge" class="sb-badge" style="display:none;">0</span>
+          </button>
+          <button class="sb-item" data-view="notes">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              자유 노트
+            </span>
+          </button>
+
+          <div class="sb-group-label">시간</div>
+          <button class="sb-item" data-view="weekly">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg>
+              주간 계획
+            </span>
+          </button>
+          <button class="sb-item" data-view="monthly">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="22"/><line x1="15" y1="9" x2="15" y2="22"/></svg>
+              월간 달력
+            </span>
+          </button>
+          <button class="sb-item" data-view="yearly">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              연간 달력
+            </span>
+          </button>
+
+          <div class="sb-group-label">가치</div>
+          <button class="sb-item" data-view="mission">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              사명·가치·목표·버킷
+            </span>
+          </button>
+
+          <div class="sb-group-label">자원</div>
+          <button class="sb-item" data-view="finance">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              수입·지출
+            </span>
+          </button>
+          <button class="sb-item" data-view="vehicle">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+              차량 관리
+            </span>
+          </button>
+          <button class="sb-item" data-view="vault">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              주요 정보
+            </span>
+          </button>
+          <button class="sb-item" data-view="contacts">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              연락처
+            </span>
+          </button>
+          <button class="sb-item" data-view="crm">
+            <span class="sb-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              고객상담관리
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sb-footer">
+        <div class="sb-util-grid">
+          <button id="btn-export-json" class="sb-util-btn">백업</button>
+          <button id="btn-import-json" class="sb-util-btn">복원</button>
+          <button id="btn-print-page" class="sb-util-btn">인쇄</button>
+          <button id="btn-open-settings" class="sb-util-btn">설정/PWA</button>
+        </div>
+        <input type="file" id="import-file-input" accept=".json" style="display:none;" />
+        <div class="sb-save-bar">
+          <span><span class="save-dot"></span><span id="save-status-text">자동 저장됨</span></span>
+          <span>v8 Pro</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 우측 메인 컨텐츠 영역 -->
+    <main class="main-area">
+      <div id="view-root" style="display:flex; flex-direction:column; height:100%; overflow:hidden;"></div>
+    </main>
+  </div>
+
+  <!-- 통합 검색 모달 (⌘K / Ctrl+K) -->
+  <div id="search-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong style="font-size:15px;">전체 통합 검색 (⌘K)</strong>
+        <button class="btn btn-ghost btn-sm" data-close-modal="search-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="global-search-input" style="width:100%; font-size:15px; padding:10px 12px; margin-bottom:12px;" placeholder="일일 업무, 기록, 월간 일정, 목표, 노트, 연락처, 고객상담, 주요정보 검색..." />
+        <div id="global-search-results" class="stack-sm"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 설정 / iPad PWA 모달 -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong style="font-size:15px;">화면 설정 & iPad PWA 앱 설치</strong>
+        <button class="btn btn-ghost btn-sm" data-close-modal="settings-modal">✕</button>
+      </div>
+      <div class="modal-body stack">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">화면 가독성 및 레이아웃</div>
+          <div class="grid-2">
+            <label class="stack-sm"><span class="card-sub">글자 크기</span>
+              <select id="set-font-size">
+                <option value="13.5px">작게 (13.5px)</option>
+                <option value="14.5px">표준 (14.5px)</option>
+                <option value="16px">크게 (16px)</option>
+              </select>
+            </label>
+            <label class="stack-sm"><span class="card-sub">여백 밀도</span>
+              <select id="set-density">
+                <option value="compact">촘촘하게</option>
+                <option value="normal">표준</option>
+                <option value="spacious">넉넉하게</option>
+              </select>
+            </label>
+            <label class="stack-sm"><span class="card-sub">사이드바 너비</span>
+              <select id="set-sidebar-w">
+                <option value="215px">슬림 (215px)</option>
+                <option value="230px">표준 (230px)</option>
+                <option value="250px">넓게 (250px)</option>
+              </select>
+            </label>
+            <label class="row" style="padding-top:20px;">
+              <input type="checkbox" id="set-swap-daily" />
+              <span style="font-weight:700; font-size:13px;">일일 페이지 좌·우 반전</span>
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:6px;">아이패드 홈 화면에 앱으로 설치하기</div>
+          <p class="card-sub" style="line-height:1.6; margin-bottom:10px;">
+            1. Safari에서 이 파일을 엽니다.<br/>
+            2. 상단 공유 버튼(네모+위화살표)을 누릅니다.<br/>
+            3. <strong>'홈 화면에 추가'</strong>를 선택하면 전체 화면 앱으로 실행됩니다.
+          </p>
+          <div class="row">
+            <button id="btn-dl-manifest" class="btn btn-outline btn-sm">manifest.json 저장</button>
+            <button id="btn-dl-icon" class="btn btn-outline btn-sm">앱 아이콘(512px) 저장</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" data-close-modal="settings-modal">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. 안전한 저장소(Safe Storage) & 유틸리티
+      ======================================================================= */
+      const memoryStore = {};
+      const safeStorage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return memoryStore[key] || null;
+          }
+        },
+        set(key, val) {
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (e) {
+            memoryStore[key] = val;
+          }
+        }
+      };
+
+      const STORAGE_KEYS = [
+        'franklin_planner_v8_data',
+        'franklin_planner_v7_data',
+        'franklin_planner_v6_data',
+        'franklin_planner_v5_data',
+        'franklin_planner_v4_data',
+        'franklin_planner_v3_data',
+        'franklin_planner_v2_data',
+        'franklin_planner_v1_data'
+      ];
+
+      function uid() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function esc(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getTodayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function offsetDate(dateStr, deltaDays) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + deltaDays);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function getDowIdx(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return new Date(y, m - 1, d).getDay();
+      }
+
+      const DOW_KR = ['일', '월', '화', '수', '목', '금', '토'];
+
+      function getMondayOf(dateStr) {
+        const dow = getDowIdx(dateStr);
+        const diff = dow === 0 ? -6 : 1 - dow;
+        return offsetDate(dateStr, diff);
+      }
+
+      function getNowTimeStr() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function formatWon(n) {
+        return (Number(n) || 0).toLocaleString('ko-KR') + '원';
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function copyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text || '';
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('클립보드에 복사되었습니다.');
+        } catch (e) {
+          showToast('복사에 실패했습니다.');
+        }
+      }
+
+      function autoResizeTextarea(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = Math.max(el.scrollHeight, 32) + 'px';
+      }
+
+      function autoResizeAllVisible() {
+        document.querySelectorAll('textarea').forEach(autoResizeTextarea);
+      }
+
+      /* =======================================================================
+         2. 데이터 모델 & 마이그레이션
+      ======================================================================= */
+      function getDefaultSettings() {
+        return {
+          fontSize: '14.5px',
+          density: 'normal',
+          sidebarW: '230px',
+          swapDaily: false,
+          pencilOnly: false
+        };
+      }
+
+      function getDefaultData() {
+        const today = getTodayStr();
+        return {
+          version: 8,
+          settings: getDefaultSettings(),
+          daily: {},
+          weekly: {},
+          monthly: {},
+          yearly: { milestones: [] },
+          mission: {
+            statement: '',
+            values: [
+              { id: uid(), title: '신뢰와 정직', desc: '모든 약속과 업무에서 투명하고 성실하게 행동한다.' }
+            ],
+            goals: [],
+            buckets: []
+          },
+          notes: [
+            {
+              id: uid(),
+              title: '프랭클린 플래너 v8 시작 가이드',
+              tags: '가이드',
+              body: '월간·주간·일일·목표실천·고객상담이 실시간으로 양방향 연동됩니다.\n달력에서 날짜 숫자를 누르면 해당 일일 페이지로 바로 이동합니다.',
+              sketches: [],
+              updatedAt: today
+            }
+          ],
+          finance: { transactions: [] },
+          vehicle: {
+            profile: { model: '', plate: '', odometer: 0 },
+            consumables: [
+              { id: uid(), name: '엔진오일', intervalKm: 10000, lastKm: 0, lastDate: today },
+              { id: uid(), name: '에어컨필터', intervalKm: 15000, lastKm: 0, lastDate: today },
+              { id: uid(), name: '타이어 위치교환', intervalKm: 20000, lastKm: 0, lastDate: today },
+              { id: uid(), name: '브레이크패드', intervalKm: 40000, lastKm: 0, lastDate: today }
+            ],
+            fuelLogs: []
+          },
+          vault: [],
+          contacts: [],
+          consultations: []
+        };
+      }
+
+      function normalizeData(src) {
+        const def = getDefaultData();
+        if (!src || typeof src !== 'object') return def;
+        return {
+          version: 8,
+          settings: { ...def.settings, ...(src.settings || {}) },
+          daily: src.daily && typeof src.daily === 'object' ? src.daily : {},
+          weekly: src.weekly && typeof src.weekly === 'object' ? src.weekly : {},
+          monthly: src.monthly && typeof src.monthly === 'object' ? src.monthly : {},
+          yearly: { milestones: Array.isArray(src.yearly?.milestones) ? src.yearly.milestones : [] },
+          mission: {
+            statement: src.mission?.statement || '',
+            values: Array.isArray(src.mission?.values) ? src.mission.values : def.mission.values,
+            goals: Array.isArray(src.mission?.goals) ? src.mission.goals : [],
+            buckets: Array.isArray(src.mission?.buckets) ? src.mission.buckets : []
+          },
+          notes: Array.isArray(src.notes) && src.notes.length ? src.notes : def.notes,
+          finance: {
+            transactions: Array.isArray(src.finance?.transactions) ? src.finance.transactions : []
+          },
+          vehicle: {
+            profile: { ...def.vehicle.profile, ...(src.vehicle?.profile || {}) },
+            consumables: Array.isArray(src.vehicle?.consumables) && src.vehicle.consumables.length
+              ? src.vehicle.consumables : def.vehicle.consumables,
+            fuelLogs: Array.isArray(src.vehicle?.fuelLogs) ? src.vehicle.fuelLogs : []
+          },
+          vault: Array.isArray(src.vault) ? src.vault : [],
+          contacts: Array.isArray(src.contacts) ? src.contacts : [],
+          consultations: Array.isArray(src.consultations) ? src.consultations : []
+        };
+      }
+
+      let appData = getDefaultData();
+
+      function loadData() {
+        for (const key of STORAGE_KEYS) {
+          const raw = safeStorage.get(key);
+          if (raw) {
+            try {
+              appData = normalizeData(JSON.parse(raw));
+              if (key !== 'franklin_planner_v8_data') saveData();
+              return;
+            } catch (e) {}
+          }
+        }
+        appData = getDefaultData();
+      }
+
+      function saveData() {
+        safeStorage.set('franklin_planner_v8_data', JSON.stringify(appData));
+        const st = document.getElementById('save-status-text');
+        if (st) st.textContent = '저장됨 ' + getNowTimeStr();
+        updateSidebarBadge();
+      }
+
+      /* =======================================================================
+         3. 전역 뷰 상태 & 양방향 연동 헬퍼
+      ======================================================================= */
+      const todayStr = getTodayStr();
+      let currentView = 'daily';
+      let currentDailyDate = todayStr;
+      let currentLogTab = '실행결과';
+      let currentQuickPrio = 'A';
+      let currentWeekAnchor = todayStr;
+      let currentMonthYear = Number(todayStr.slice(0, 4));
+      let currentMonthNum = Number(todayStr.slice(5, 7));
+      let currentYearNum = Number(todayStr.slice(0, 4));
+      let activeNoteId = null;
+      let noteSearchQuery = '';
+      let sketchOpen = false;
+      let financeMonthFilter = todayStr.slice(0, 7);
+      let vaultCatFilter = '금융·계좌';
+      let vaultUnmasked = {};
+      let contactGroupFilter = '전체';
+      let contactSearchQuery = '';
+      let crmTypeFilter = '전체';
+      let activeCrmId = null;
+
+      const LOG_CATS = ['실행결과', '상담내용', '확인내용', '업무결과', '기타결과물', '메모', '기억할 일', '일기'];
+
+      function ensureDaily(dateStr) {
+        if (!appData.daily[dateStr]) appData.daily[dateStr] = { tasks: [], timeblocks: {}, logs: {} };
+        if (!Array.isArray(appData.daily[dateStr].tasks)) appData.daily[dateStr].tasks = [];
+        if (!appData.daily[dateStr].timeblocks) appData.daily[dateStr].timeblocks = {};
+        if (!appData.daily[dateStr].logs) appData.daily[dateStr].logs = {};
+        return appData.daily[dateStr];
+      }
+
+      function ensureWeek(monStr) {
+        if (!appData.weekly[monStr]) appData.weekly[monStr] = { rocks: [], review: '' };
+        if (!Array.isArray(appData.weekly[monStr].rocks)) appData.weekly[monStr].rocks = [];
+        return appData.weekly[monStr];
+      }
+
+      function getMonthlyMemo(dateStr) {
+        const mk = dateStr.slice(0, 7);
+        return (appData.monthly[mk]?.memos && appData.monthly[mk].memos[dateStr]) || '';
+      }
+
+      function setMonthlyMemo(dateStr, val) {
+        const mk = dateStr.slice(0, 7);
+        if (!appData.monthly[mk]) appData.monthly[mk] = { goal: '', memos: {} };
+        if (!appData.monthly[mk].memos) appData.monthly[mk].memos = {};
+        appData.monthly[mk].memos[dateStr] = val;
+        saveData();
+      }
+
+      function getGoalActionsForDate(dateStr) {
+        const list = [];
+        (appData.mission.goals || []).forEach(g => {
+          (g.actions || []).forEach(a => {
+            if (a.date === dateStr) list.push({ goalId: g.id, goalTitle: g.title, action: a });
+          });
+        });
+        return list;
+      }
+
+      function recalcGoalProgress(g) {
+        const acts = g.actions || [];
+        if (!acts.length) { g.progress = 0; return; }
+        const done = acts.filter(a => a.done).length;
+        g.progress = Math.round((done / acts.length) * 100);
+      }
+
+      function updateSidebarBadge() {
+        const badge = document.getElementById('sb-today-badge');
+        if (!badge) return;
+        const d = appData.daily[getTodayStr()];
+        const rem = (d?.tasks || []).filter(t => t.status === 'todo').length;
+        badge.textContent = rem;
+        badge.style.display = rem > 0 ? 'inline-block' : 'none';
+      }
+
+      function applySettings() {
+        if (!appData || !appData.settings) {
+          appData.settings = getDefaultSettings();
+        }
+        const s = appData.settings;
+        const r = document.documentElement.style;
+        r.setProperty('--base-font', s.fontSize || '14.5px');
+        r.setProperty('--sidebar-w', s.sidebarW || '230px');
+        const pad = s.density === 'compact' ? '10px' : s.density === 'spacious' ? '18px' : '14px';
+        const gap = s.density === 'compact' ? '10px' : s.density === 'spacious' ? '18px' : '14px';
+        r.setProperty('--pad-card', pad);
+        r.setProperty('--gap-grid', gap);
+      }
+
+      function switchView(view) {
+        currentView = view;
+        document.querySelectorAll('.sb-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === view);
+        });
+        closeMobileSidebar();
+        renderCurrentView();
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById('sidebar')?.classList.remove('open');
+        document.getElementById('sidebar-backdrop')?.classList.remove('open');
+      }
+
+      function mobileMenuBtnHtml() {
+        return `<button class="mobile-menu-btn no-print" data-action="toggle-sidebar" aria-label="메뉴">☰</button>`;
+      }
+
+      /* =======================================================================
+         4. 뷰 렌더러 라우터
+      ======================================================================= */
+      function renderCurrentView() {
+        const root = document.getElementById('view-root');
+        if (!root) return;
+        switch (currentView) {
+          case 'daily': renderDailyView(root); break;
+          case 'weekly': renderWeeklyView(root); break;
+          case 'monthly': renderMonthlyView(root); break;
+          case 'yearly': renderYearlyView(root); break;
+          case 'mission': renderMissionView(root); break;
+          case 'notes': renderNotesView(root); break;
+          case 'finance': renderFinanceView(root); break;
+          case 'vehicle': renderVehicleView(root); break;
+          case 'vault': renderVaultView(root); break;
+          case 'contacts': renderContactsView(root); break;
+          case 'crm': renderCrmView(root); break;
+          default: renderDailyView(root);
+        }
+        autoResizeAllVisible();
+      }
+
+      /* =======================================================================
+         5. [모듈 1] 일일 계획·기록 (2단 분할)
+      ======================================================================= */
+      function renderDailyView(root) {
+        const day = ensureDaily(currentDailyDate);
+        const dowIdx = getDowIdx(currentDailyDate);
+        const dowCls = dowIdx === 0 ? 'sun-text' : dowIdx === 6 ? 'sat-text' : '';
+        const prioOrder = { A: 1, B: 2, C: 3 };
+        const sortedTasks = [...day.tasks].sort((a, b) => (prioOrder[a.prio] || 9) - (prioOrder[b.prio] || 9));
+        const total = day.tasks.length;
+        const done = day.tasks.filter(t => t.status === 'done').length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        const mMemo = getMonthlyMemo(currentDailyDate);
+        const gActions = getGoalActionsForDate(currentDailyDate);
+        const curHour = currentDailyDate === getTodayStr() ? new Date().getHours() : -1;
+
+        const statusSym = { todo: '○', done: '●', moved: '△', cancel: '✕' };
+
+        const leftCol = `
+          <div class="stack">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">중요도별 업무 (A · B · C)</div>
+                <span class="badge badge-burgundy num">${done}/${total} 완료 (${pct}%)</span>
+              </div>
+              <div class="row no-print" style="margin-bottom:10px; flex-wrap:nowrap;">
+                <button class="prio-pill prio-${currentQuickPrio}" data-action="cycle-quick-prio" title="우선순위 변경">${currentQuickPrio}</button>
+                <input type="text" id="daily-quick-task" style="flex:1; min-width:0;" placeholder="업무 입력 후 Enter..." />
+                <select id="daily-quick-hour" style="width:82px; padding:6px 4px; font-size:12px;">
+                  <option value="">시간</option>
+                  ${Array.from({ length: 18 }, (_, i) => {
+                    const h = String(i + 6).padStart(2, '0');
+                    return `<option value="${h}">${h}:00</option>`;
+                  }).join('')}
+                </select>
+                <button class="btn btn-burgundy btn-sm" data-action="add-daily-task">추가</button>
+              </div>
+              <div class="stack-sm">
+                ${sortedTasks.length ? sortedTasks.map(t => `
+                  <div class="task-row">
+                    <button class="task-status-btn task-status-${t.status}" data-action="cycle-task-status" data-id="${t.id}" title="상태 변경">${statusSym[t.status] || '○'}</button>
+                    <button class="prio-pill prio-${t.prio}" style="width:22px;height:22px;font-size:11px;" data-action="cycle-task-prio" data-id="${t.id}" title="등급 변경">${t.prio}</button>
+                    <input type="text" class="task-input-inline ${t.status === 'done' || t.status === 'cancel' ? 'task-done-text' : ''}" data-action="edit-task-title" data-id="${t.id}" value="${esc(t.title)}" />
+                    <select class="no-print" style="width:52px; padding:2px; font-size:11px; border-color:transparent; background:transparent;" data-action="assign-task-time" data-id="${t.id}" title="시간표 배정">
+                      <option value="">🕒</option>
+                      ${Array.from({ length: 18 }, (_, i) => {
+                        const h = String(i + 6).padStart(2, '0');
+                        return `<option value="${h}">${h}시</option>`;
+                      }).join('')}
+                    </select>
+                    <button class="btn btn-ghost btn-xs no-print" data-action="delete-daily-task" data-id="${t.id}">✕</button>
+                  </div>`).join('') : `<div class="card-sub" style="padding:8px 2px;">등록된 업무가 없습니다.</div>`}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">시간대별 일정 (06:00 ~ 23:00)</div>
+                <span class="card-sub">타임블로킹</span>
+              </div>
+              <div>
+                ${Array.from({ length: 18 }, (_, i) => {
+                  const hNum = i + 6;
+                  const hKey = String(hNum).padStart(2, '0');
+                  return `
+                    <div class="tb-row ${hNum === curHour ? 'current-hour' : ''}">
+                      <span class="tb-hour">${hKey}:00</span>
+                      <input type="text" class="tb-input" data-action="edit-timeblock" data-hour="${hKey}" value="${esc(day.timeblocks[hKey] || '')}" placeholder="" />
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>`;
+
+        const rightCol = `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">당일 중요사항 기록</div>
+              <div class="tabs">
+                ${LOG_CATS.map(cat => {
+                  const has = Boolean((day.logs[cat] || '').trim());
+                  return `<button class="tab-btn ${currentLogTab === cat ? 'active' : ''}" data-action="set-log-tab" data-cat="${cat}">${cat}${has ? '<span class="tab-dot"></span>' : ''}</button>`;
+                }).join('')}
+                <button class="tab-btn ${currentLogTab === 'ALL' ? 'active' : ''}" data-action="set-log-tab" data-cat="ALL">전체 보기</button>
+              </div>
+            </div>
+            ${currentLogTab === 'ALL' ? `
+              <div class="stack">
+                ${LOG_CATS.map(cat => {
+                  const val = (day.logs[cat] || '').trim();
+                  if (!val) return '';
+                  return `<div style="padding:10px; background:var(--bg-subtle); border-radius:8px; border-left:3px solid var(--navy);">
+                    <div style="font-size:12px; font-weight:800; color:var(--burgundy); margin-bottom:4px;">${cat}</div>
+                    <div class="full-text" style="font-size:13.5px;">${esc(val)}</div>
+                  </div>`;
+                }).join('') || `<div class="card-sub" style="padding:12px;">작성된 당일 기록이 없습니다.</div>`}
+              </div>
+            ` : `
+              <div class="row no-print" style="margin-bottom:10px; flex-wrap:nowrap;">
+                <input type="text" id="daily-quick-log" style="flex:1; min-width:0;" placeholder="[${currentLogTab}] 빠른 한 줄 기록 (Enter 시 현재시각 자동 추가)..." />
+                <button class="btn btn-primary btn-sm" data-action="append-quick-log">기록</button>
+              </div>
+              <textarea id="daily-log-textarea" data-action="edit-daily-log" style="min-height:360px; font-size:14px; line-height:1.65;" placeholder="${currentLogTab} 내용을 자유롭게 기록하세요...">${esc(day.logs[currentLogTab] || '')}</textarea>
+            `}
+          </div>`;
+
+        const swap = appData.settings.swapDaily;
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <button class="btn btn-outline btn-sm no-print" data-action="daily-offset" data-delta="-1">어제</button>
+              <button class="btn btn-outline btn-sm no-print" data-action="daily-today">오늘</button>
+              <button class="btn btn-outline btn-sm no-print" data-action="daily-offset" data-delta="1">내일</button>
+              <input type="date" id="daily-date-picker" class="num" value="${currentDailyDate}" style="font-weight:800;" />
+              <span class="view-title ${dowCls}">(${DOW_KR[dowIdx]})</span>
+            </div>
+            <div class="row no-print">
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <button class="btn btn-gold btn-sm" data-action="bring-yesterday">어제 미완료 가져오기</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container">
+              <div class="daily-linked-banner">
+                <div class="linked-box">
+                  <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+                    <strong style="font-size:12.5px; color:var(--gold);">월간 · 주간 연동 일정 (${currentDailyDate})</strong>
+                    <button class="btn btn-ghost btn-xs no-print" data-action="goto-monthly-of-daily">월간 보기</button>
+                  </div>
+                  <textarea data-action="edit-linked-monthly" data-date="${currentDailyDate}" style="background:var(--bg-subtle); border-color:transparent; min-height:34px; font-size:13px;" placeholder="월간 달력과 실시간 연동되는 당일 주요 일정...">${esc(mMemo)}</textarea>
+                </div>
+                <div class="linked-box goal-box">
+                  <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+                    <strong style="font-size:12.5px; color:var(--burgundy);">오늘의 목표 실천사항 (${gActions.length}건)</strong>
+                    <button class="btn btn-ghost btn-xs no-print" data-action="goto-mission">목표 관리</button>
+                  </div>
+                  <div class="stack-sm">
+                    ${gActions.length ? gActions.map(item => `
+                      <div class="weekly-task-row" style="font-size:13px;">
+                        <button class="weekly-chk ${item.action.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${item.goalId}" data-action-id="${item.action.id}">${item.action.done ? '●' : ''}</button>
+                        <span class="full-text ${item.action.done ? 'task-done-text' : ''}" style="font-weight:600;">[${esc(item.goalTitle)}] ${esc(item.action.text)}</span>
+                      </div>`).join('') : `<div class="card-sub">오늘 예정된 목표 실천사항이 없습니다.</div>`}
+                  </div>
+                </div>
+              </div>
+              <div class="grid-2">${swap ? rightCol + leftCol : leftCol + rightCol}</div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         6. [모듈 2] 주간 계획 (카드 클릭 시 강제 이동 없음, 직접 입력/체크/삭제)
+      ======================================================================= */
+      function renderWeeklyView(root) {
+        const mon = getMondayOf(currentWeekAnchor);
+        const sun = offsetDate(mon, 6);
+        const wk = ensureWeek(mon);
+        const days = Array.from({ length: 7 }, (_, i) => offsetDate(mon, i));
+        const dayOpts = days.map(d => `<option value="${d}">${d.slice(5)} (${DOW_KR[getDowIdx(d)]})</option>`).join('');
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">주간 계획</span>
+              <span class="badge badge-muted num">${mon} ~ ${sun}</span>
+            </div>
+            <div class="row no-print">
+              <button class="btn btn-outline btn-sm" data-action="week-offset" data-delta="-7">이전 주</button>
+              <button class="btn btn-outline btn-sm" data-action="week-today">이번 주</button>
+              <button class="btn btn-outline btn-sm" data-action="week-offset" data-delta="7">다음 주</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              <div class="grid-2">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">역할별 핵심 목표 (Big Rocks)</div>
+                    <span class="card-sub">일일 A등급 전송</span>
+                  </div>
+                  <div class="row no-print" style="margin-bottom:10px;">
+                    <input type="text" id="wk-role-input" style="width:110px;" placeholder="역할 (예: 업무)" />
+                    <input type="text" id="wk-goal-input" style="flex:1;" placeholder="이번 주 핵심 목표..." />
+                    <button class="btn btn-burgundy btn-sm" data-action="add-weekly-rock">추가</button>
+                  </div>
+                  <div class="stack-sm">
+                    ${wk.rocks.length ? wk.rocks.map(r => `
+                      <div class="task-row">
+                        <span class="badge badge-burgundy">${esc(r.role)}</span>
+                        <span class="full-text" style="flex:1; font-weight:600;">${esc(r.goal)}</span>
+                        <select class="no-print" style="font-size:11.5px; padding:3px 5px;" data-action="send-rock-day" data-id="${r.id}">
+                          <option value="">A등급 전송</option>${dayOpts}
+                        </select>
+                        <button class="btn btn-ghost btn-xs no-print" data-action="delete-weekly-rock" data-id="${r.id}">✕</button>
+                      </div>`).join('') : `<div class="card-sub">이번 주 핵심 목표를 등록하세요.</div>`}
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">주간 회고 및 피드백</div>
+                  </div>
+                  <textarea data-action="edit-weekly-review" data-mon="${mon}" style="min-height:110px;" placeholder="이번 주 잘한 점, 개선할 점, 다음 주 준비사항...">${esc(wk.review || '')}</textarea>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">주간 7일 연동 보드 (월~일)</div>
+                  <span class="card-sub">날짜를 클릭하면 일일 페이지로 이동합니다</span>
+                </div>
+                <div class="cal-grid-7">
+                  ${days.map(d => {
+                    const dowIdx = getDowIdx(d);
+                    const wkCls = dowIdx === 0 ? 'sun-cell' : dowIdx === 6 ? 'sat-cell' : '';
+                    const txtCls = dowIdx === 0 ? 'sun-text' : dowIdx === 6 ? 'sat-text' : '';
+                    const tasks = appData.daily[d]?.tasks || [];
+                    const done = tasks.filter(t => t.status === 'done').length;
+                    const mMemo = getMonthlyMemo(d);
+                    const gActions = getGoalActionsForDate(d);
+                    return `
+                      <div class="cal-cell ${wkCls} ${d === getTodayStr() ? 'today' : ''}">
+                        <div class="row" style="justify-content:space-between; border-bottom:1px solid rgba(15,23,42,0.08); padding-bottom:4px;">
+                          <span class="cal-day-num ${txtCls}" style="font-size:13px;" data-action="goto-daily-date" data-date="${d}" title="일일 페이지로 이동">${d.slice(5)} (${DOW_KR[dowIdx]})</span>
+                          ${tasks.length ? `<span class="badge badge-muted num">${done}/${tasks.length}</span>` : ''}
+                        </div>
+                        ${mMemo ? `<div class="full-text" style="font-size:11.5px; color:var(--gold); font-weight:700; padding:3px 5px; border-radius:5px; background:rgba(180,83,9,0.12);">★ ${esc(mMemo)}</div>` : ''}
+                        ${gActions.map(item => `
+                          <div class="weekly-task-row">
+                            <button class="weekly-chk ${item.action.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${item.goalId}" data-action-id="${item.action.id}">${item.action.done ? '●' : ''}</button>
+                            <span class="full-text ${item.action.done ? 'task-done-text' : ''}" style="color:var(--burgundy); font-weight:600;">[목표] ${esc(item.action.text)}</span>
+                          </div>`).join('')}
+                        <div class="stack-sm" style="gap:3px; flex:1;">
+                          ${tasks.map(t => `
+                            <div class="weekly-task-row">
+                              <button class="weekly-chk ${t.status === 'done' ? 'done' : ''}" data-action="toggle-weekly-task" data-date="${d}" data-id="${t.id}">${t.status === 'done' ? '●' : ''}</button>
+                              <span class="full-text ${t.status === 'done' ? 'task-done-text' : ''}" style="flex:1;">${esc(t.title)}</span>
+                              <button class="no-print" style="color:var(--ink-light); font-size:11px;" data-action="delete-weekly-task" data-date="${d}" data-id="${t.id}">✕</button>
+                            </div>`).join('')}
+                        </div>
+                        <input type="text" class="weekly-inline-input no-print" data-action="add-weekly-inline-task" data-date="${d}" placeholder="+ 일정 입력 후 Enter" />
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         7. [모듈 3] 월간 달력 (흰색 박스 완전 제거, 투명 입력, placeholder 없음)
+      ======================================================================= */
+      function renderMonthlyView(root) {
+        const mk = `${currentMonthYear}-${String(currentMonthNum).padStart(2, '0')}`;
+        const mGoal = appData.monthly[mk]?.goal || '';
+        const firstDow = new Date(currentMonthYear, currentMonthNum - 1, 1).getDay();
+        const lastDate = new Date(currentMonthYear, currentMonthNum, 0).getDate();
+        const today = getTodayStr();
+
+        let cellsHtml = '';
+        for (let i = 0; i < firstDow; i++) cellsHtml += `<div class="cal-cell other-month"></div>`;
+        for (let d = 1; d <= lastDate; d++) {
+          const ds = `${mk}-${String(d).padStart(2, '0')}`;
+          const dowIdx = (firstDow + d - 1) % 7;
+          const wkCls = dowIdx === 0 ? 'sun-cell' : dowIdx === 6 ? 'sat-cell' : '';
+          const txtCls = dowIdx === 0 ? 'sun-text' : dowIdx === 6 ? 'sat-text' : '';
+          const tasks = appData.daily[ds]?.tasks || [];
+          const done = tasks.filter(t => t.status === 'done').length;
+          const gActions = getGoalActionsForDate(ds);
+          const memo = getMonthlyMemo(ds);
+
+          cellsHtml += `
+            <div class="cal-cell ${wkCls} ${ds === today ? 'today' : ''}">
+              <div class="row" style="justify-content:space-between;">
+                <span class="cal-day-num ${txtCls}" data-action="goto-daily-date" data-date="${ds}" title="일일 페이지로 이동">${d}</span>
+                ${tasks.length ? `<span class="badge badge-burgundy num">${done}/${tasks.length}</span>` : ''}
+              </div>
+              <textarea class="cal-note-area" data-action="edit-monthly-cell" data-date="${ds}">${esc(memo)}</textarea>
+              ${gActions.length ? `<div class="stack-sm" style="gap:2px;">${gActions.map(item => `<div class="full-text ${item.action.done ? 'task-done-text' : ''}" style="font-size:11px; color:var(--burgundy); font-weight:700;">◆ ${esc(item.action.text)}</div>`).join('')}</div>` : ''}
+              ${tasks.length ? `<div style="margin-top:auto; padding-top:3px; border-top:1px dashed rgba(15,23,42,0.1);">${tasks.slice(0, 2).map(t => `<div style="font-size:11px; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" class="${t.status === 'done' ? 'task-done-text' : ''}">• ${esc(t.title)}</div>`).join('')}${tasks.length > 2 ? `<div style="font-size:10.5px; color:var(--ink-light);">+${tasks.length - 2}건</div>` : ''}</div>` : ''}
+            </div>`;
+        }
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">${currentMonthYear}년 ${currentMonthNum}월</span>
+            </div>
+            <div class="row no-print">
+              <button class="btn btn-outline btn-sm" data-action="month-offset" data-delta="-1">이전 달</button>
+              <button class="btn btn-outline btn-sm" data-action="month-today">이번 달</button>
+              <button class="btn btn-outline btn-sm" data-action="month-offset" data-delta="1">다음 달</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              <div class="card" style="padding:10px 14px;">
+                <div class="row" style="gap:10px; align-items:flex-start;">
+                  <strong style="font-size:13px; color:var(--burgundy); padding-top:6px; white-space:nowrap;">월간 핵심 목표</strong>
+                  <textarea data-action="edit-monthly-goal" data-mk="${mk}" style="flex:1; min-height:34px; background:var(--bg-subtle); border-color:transparent;" placeholder="이번 달 반드시 달성할 핵심 목표를 기록하세요...">${esc(mGoal)}</textarea>
+                </div>
+              </div>
+              <div class="cal-grid-7">
+                ${DOW_KR.map((d, idx) => `<div class="cal-dow-header ${idx === 0 ? 'sun-text sun-cell' : idx === 6 ? 'sat-text sat-cell' : ''}">${d}</div>`).join('')}
+              </div>
+              <div class="cal-grid-7">${cellsHtml}</div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         8. [모듈 4] 연간 달력 (12개월 미니 달력 + 요일 행 + 주말 색상)
+      ======================================================================= */
+      function renderYearlyView(root) {
+        const ms = (appData.yearly.milestones || []).filter(m => String(m.date || '').startsWith(String(currentYearNum)));
+        const today = getTodayStr();
+        let monthsHtml = '';
+
+        for (let m = 1; m <= 12; m++) {
+          const mk = `${currentYearNum}-${String(m).padStart(2, '0')}`;
+          const firstDow = new Date(currentYearNum, m - 1, 1).getDay();
+          const lastDate = new Date(currentYearNum, m, 0).getDate();
+          let daysHtml = DOW_KR.map((dw, idx) =>
+            `<div class="mini-dow ${idx === 0 ? 'sun-text' : idx === 6 ? 'sat-text' : ''}">${dw}</div>`
+          ).join('');
+          for (let i = 0; i < firstDow; i++) daysHtml += `<div></div>`;
+          for (let d = 1; d <= lastDate; d++) {
+            const ds = `${mk}-${String(d).padStart(2, '0')}`;
+            const dowIdx = (firstDow + d - 1) % 7;
+            const cCls = dowIdx === 0 ? 'sun-text' : dowIdx === 6 ? 'sat-text' : '';
+            const day = appData.daily[ds];
+            const has = Boolean(
+              day?.tasks?.length ||
+              (day?.logs && Object.values(day.logs).some(v => v && v.trim())) ||
+              getMonthlyMemo(ds).trim() ||
+              getGoalActionsForDate(ds).length
+            );
+            daysHtml += `<div class="mini-day ${cCls} ${ds === today ? 'is-today' : ''} ${has ? 'has-data' : ''}" data-action="goto-daily-date" data-date="${ds}">${d}</div>`;
+          }
+          monthsHtml += `
+            <div class="mini-month">
+              <div class="mini-month-head" data-action="goto-month-num" data-month="${m}">
+                <span>${m}월</span>
+              </div>
+              <div class="mini-cal-grid">${daysHtml}</div>
+            </div>`;
+        }
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">${currentYearNum}년 연간 달력</span>
+            </div>
+            <div class="row no-print">
+              <button class="btn btn-outline btn-sm" data-action="year-offset" data-delta="-1">이전 해</button>
+              <button class="btn btn-outline btn-sm" data-action="year-today">올해</button>
+              <button class="btn btn-outline btn-sm" data-action="year-offset" data-delta="1">다음 해</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">${currentYearNum}년 주요 마일스톤</div>
+                </div>
+                <div class="row no-print" style="margin-bottom:10px;">
+                  <input type="date" id="yr-ms-date" value="${currentYearNum}-${today.slice(5)}" />
+                  <input type="text" id="yr-ms-title" style="flex:1;" placeholder="연간 주요 일정·마일스톤 입력..." />
+                  <button class="btn btn-burgundy btn-sm" data-action="add-milestone">추가</button>
+                </div>
+                <div class="row" style="gap:8px;">
+                  ${ms.length ? ms.sort((a, b) => a.date.localeCompare(b.date)).map(x => `
+                    <span class="badge badge-gold" style="padding:5px 10px; font-size:12.5px; gap:6px;">
+                      <span class="num">${esc(x.date)}</span> ${esc(x.title)}
+                      <button class="no-print" data-action="delete-milestone" data-id="${x.id}" style="color:var(--danger); font-weight:800;">✕</button>
+                    </span>`).join('') : `<span class="card-sub">등록된 연간 마일스톤이 없습니다.</span>`}
+                </div>
+              </div>
+              <div class="year-grid">${monthsHtml}</div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         9. [모듈 5] 사명·가치·목표(일자별 실천사항)·버킷리스트
+      ======================================================================= */
+      function renderMissionView(root) {
+        const m = appData.mission;
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">사명 · 핵심가치 · 목표 · 버킷리스트</span>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              <div class="card">
+                <div class="card-header"><div class="card-title">개인 사명서 (Personal Mission Statement)</div></div>
+                <textarea data-action="edit-mission-stmt" style="min-height:90px; font-size:14.5px;" placeholder="나는 어떤 사람으로 살고 싶은가? 나의 삶의 목적과 원칙을 기록하세요...">${esc(m.statement || '')}</textarea>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><div class="card-title">핵심 가치 (Core Values)</div></div>
+                <div class="row no-print" style="margin-bottom:10px; align-items:flex-start;">
+                  <input type="text" id="val-title-in" style="width:180px;" placeholder="핵심 가치명" />
+                  <textarea id="val-desc-in" style="flex:1; min-height:36px;" placeholder="가치에 대한 상세 설명 및 실천 원칙..."></textarea>
+                  <button class="btn btn-primary btn-sm" data-action="add-core-value">추가</button>
+                </div>
+                <div class="grid-2">
+                  ${(m.values || []).map(v => `
+                    <div style="padding:11px; background:var(--bg-subtle); border-radius:8px; border-left:3px solid var(--gold);">
+                      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+                        <input type="text" data-action="edit-val-title" data-id="${v.id}" value="${esc(v.title)}" style="font-weight:800; border-color:transparent; background:transparent; padding:2px 4px; flex:1;" />
+                        <button class="btn btn-ghost btn-xs no-print" data-action="delete-core-value" data-id="${v.id}">✕</button>
+                      </div>
+                      <textarea data-action="edit-val-desc" data-id="${v.id}" style="background:#FFFFFF; font-size:13px;">${esc(v.desc || '')}</textarea>
+                    </div>`).join('')}
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">목표 설정 및 일자별 실천사항</div>
+                  <span class="card-sub">실천사항 날짜는 일일·주간·월간·연간 달력과 자동 연동됩니다</span>
+                </div>
+                <div class="row no-print" style="margin-bottom:12px;">
+                  <select id="goal-cat-in">
+                    <option value="업무">업무</option><option value="자기계발">자기계발</option>
+                    <option value="재무">재무</option><option value="건강">건강</option><option value="가족/관계">가족/관계</option>
+                  </select>
+                  <input type="text" id="goal-title-in" style="flex:1;" placeholder="목표 제목..." />
+                  <input type="date" id="goal-target-in" value="${getTodayStr()}" />
+                  <button class="btn btn-burgundy btn-sm" data-action="add-goal">목표 추가</button>
+                </div>
+                <div class="stack">
+                  ${(m.goals || []).length ? m.goals.map(g => {
+                    recalcGoalProgress(g);
+                    return `
+                      <div style="padding:12px; border:1px solid var(--border-warm); border-radius:9px; background:var(--bg-subtle);">
+                        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+                          <div class="row">
+                            <span class="badge badge-burgundy">${esc(g.category || '목표')}</span>
+                            <strong style="font-size:15px;">${esc(g.title)}</strong>
+                            ${g.targetDate ? `<span class="badge badge-muted num">목표일 ${esc(g.targetDate)}</span>` : ''}
+                          </div>
+                          <div class="row">
+                            <span class="badge badge-gold num">${g.progress || 0}%</span>
+                            <button class="btn btn-ghost btn-xs no-print" data-action="delete-goal" data-id="${g.id}">삭제</button>
+                          </div>
+                        </div>
+                        <div class="progress-track" style="width:100%; margin-bottom:10px;"><div class="progress-fill" style="width:${g.progress || 0}%"></div></div>
+                        <div class="row no-print" style="margin-bottom:8px;">
+                          <input type="date" id="ga-date-${g.id}" value="${getTodayStr()}" style="font-size:12px; padding:5px 7px;" />
+                          <input type="text" id="ga-text-${g.id}" style="flex:1; font-size:13px; padding:5px 8px;" placeholder="일자별 실천사항 입력..." />
+                          <button class="btn btn-outline btn-xs" data-action="add-goal-action" data-id="${g.id}">+ 실천 추가</button>
+                        </div>
+                        <div class="stack-sm">
+                          ${(g.actions || []).map(a => `
+                            <div class="weekly-task-row" style="background:#FFFFFF; padding:6px 8px; border-radius:6px; border:1px solid #ECEAE4;">
+                              <button class="weekly-chk ${a.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${g.id}" data-action-id="${a.id}">${a.done ? '●' : ''}</button>
+                              <span class="badge badge-muted num">${esc(a.date)}</span>
+                              <span class="full-text ${a.done ? 'task-done-text' : ''}" style="flex:1; font-weight:600;">${esc(a.text)}</span>
+                              <button class="no-print" style="color:var(--ink-light);" data-action="delete-goal-action" data-goal-id="${g.id}" data-action-id="${a.id}">✕</button>
+                            </div>`).join('')}
+                        </div>
+                      </div>`;
+                  }).join('') : `<div class="card-sub">등록된 목표가 없습니다.</div>`}
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><div class="card-title">버킷리스트 (Bucket List)</div></div>
+                <div class="row no-print" style="margin-bottom:10px;">
+                  <input type="text" id="bucket-in" style="flex:1;" placeholder="인생에서 꼭 이루고 싶은 버킷리스트..." />
+                  <button class="btn btn-gold btn-sm" data-action="add-bucket">추가</button>
+                </div>
+                <div class="stack-sm">
+                  ${(m.buckets || []).map(b => `
+                    <div class="task-row">
+                      <button class="weekly-chk ${b.done ? 'done' : ''}" data-action="toggle-bucket" data-id="${b.id}">${b.done ? '●' : ''}</button>
+                      <span class="full-text ${b.done ? 'task-done-text' : ''}" style="flex:1; font-weight:600;">${esc(b.text)}</span>
+                      ${b.doneDate ? `<span class="badge badge-success num">달성 ${esc(b.doneDate)}</span>` : ''}
+                      <button class="btn btn-ghost btn-xs no-print" data-action="delete-bucket" data-id="${b.id}">✕</button>
+                    </div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         10. [모듈 6] 자유 노트 + HTML5 Canvas 손필기 패드
+      ======================================================================= */
+      function renderNotesView(root) {
+        if (!activeNoteId && appData.notes.length) activeNoteId = appData.notes[0].id;
+        const filtered = appData.notes.filter(n => {
+          if (!noteSearchQuery.trim()) return true;
+          const q = noteSearchQuery.toLowerCase();
+          return (n.title || '').toLowerCase().includes(q) || (n.tags || '').toLowerCase().includes(q) || (n.body || '').toLowerCase().includes(q);
+        });
+        const sel = appData.notes.find(n => n.id === activeNoteId) || filtered[0] || null;
+        if (sel) activeNoteId = sel.id;
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">자유 노트 & 손필기</span>
+            </div>
+            <button class="btn btn-burgundy btn-sm no-print" data-action="add-note">+ 새 노트</button>
+          </div>
+          <div class="view-body">
+            <div class="container" style="display:grid; grid-template-columns:280px 1fr; gap:14px; align-items:start;">
+              <div class="card stack-sm">
+                <input type="text" id="note-search-in" value="${esc(noteSearchQuery)}" placeholder="제목·태그·내용 검색..." />
+                <div class="stack-sm" style="max-height:68vh; overflow-y:auto;">
+                  ${filtered.map(n => `
+                    <button style="text-align:left; padding:9px 10px; border-radius:8px; border:1px solid ${sel && sel.id === n.id ? 'var(--burgundy)' : '#ECEAE4'}; background:${sel && sel.id === n.id ? 'var(--burgundy-soft)' : 'var(--bg-subtle)'};" data-action="select-note" data-id="${n.id}">
+                      <div style="font-weight:800; font-size:13.5px; margin-bottom:2px;">${esc(n.title || '제목 없음')}</div>
+                      <div class="row" style="justify-content:space-between; font-size:11px; color:var(--ink-muted);">
+                        <span>${esc(n.tags || '일반')}</span><span class="num">${esc(n.updatedAt || '')}</span>
+                      </div>
+                    </button>`).join('') || `<div class="card-sub">노트가 없습니다.</div>`}
+                </div>
+              </div>
+
+              <div class="card stack">
+                ${sel ? `
+                  <div class="row" style="justify-content:space-between;">
+                    <input type="text" data-action="edit-note-title" data-id="${sel.id}" value="${esc(sel.title)}" style="flex:1; font-size:16px; font-weight:800;" placeholder="노트 제목" />
+                    <input type="text" data-action="edit-note-tags" data-id="${sel.id}" value="${esc(sel.tags || '')}" style="width:150px;" placeholder="태그 (쉼표 구분)" />
+                    <button class="btn btn-outline btn-sm no-print" data-action="toggle-sketch">${sketchOpen ? '손필기 닫기' : '✏ 손필기 패드'}</button>
+                    <button class="btn btn-danger btn-sm no-print" data-action="delete-note" data-id="${sel.id}">삭제</button>
+                  </div>
+
+                  ${sketchOpen ? `
+                    <div class="sketch-wrap no-print">
+                      <div class="row" style="padding:8px 10px; background:var(--bg-subtle); border-bottom:1px solid var(--border-warm); justify-content:space-between;">
+                        <div class="row">
+                          <input type="color" id="sketch-color" value="#111827" style="width:32px; height:28px; padding:1px;" />
+                          <select id="sketch-width" style="padding:3px 6px; font-size:12px;">
+                            <option value="2">얇게</option><option value="4" selected>보통</option><option value="8">굵게</option>
+                          </select>
+                          <button class="btn btn-outline btn-xs" id="btn-sketch-eraser">지우개</button>
+                          <label class="row" style="font-size:12px; gap:4px;"><input type="checkbox" id="sketch-pencil-only" ${appData.settings.pencilOnly ? 'checked' : ''} /> 애플펜슬 전용</label>
+                        </div>
+                        <div class="row">
+                          <button class="btn btn-outline btn-xs" id="btn-sketch-clear">지우기</button>
+                          <button class="btn btn-burgundy btn-xs" id="btn-sketch-attach">노트에 첨부</button>
+                        </div>
+                      </div>
+                      <canvas id="note-canvas"></canvas>
+                    </div>` : ''}
+
+                  <textarea data-action="edit-note-body" data-id="${sel.id}" style="min-height:300px; font-size:14px;" placeholder="자유롭게 메모를 작성하세요...">${esc(sel.body || '')}</textarea>
+
+                  ${(sel.sketches || []).length ? `
+                    <div class="stack-sm">
+                      <strong style="font-size:12.5px; color:var(--ink-muted);">첨부된 손필기 (${sel.sketches.length})</strong>
+                      <div class="grid-2">
+                        ${sel.sketches.map((img, idx) => `
+                          <div style="border:1px solid var(--border-warm); border-radius:8px; padding:6px; background:#FFFFFF;">
+                            <img src="${img}" alt="손필기" style="width:100%; height:auto; display:block; border-radius:4px;" />
+                            <button class="btn btn-ghost btn-xs no-print" style="margin-top:4px; color:var(--danger);" data-action="delete-sketch" data-id="${sel.id}" data-idx="${idx}">삭제</button>
+                          </div>`).join('')}
+                      </div>
+                    </div>` : ''}
+                ` : `<div class="card-sub">좌측에서 노트를 선택하거나 새 노트를 추가하세요.</div>`}
+              </div>
+            </div>
+          </div>`;
+
+        if (sketchOpen && sel) initSketchCanvas(sel.id);
+      }
+
+      function initSketchCanvas(noteId) {
+        const canvas = document.getElementById('note-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.max(rect.width || 600, 300);
+        canvas.height = 240;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        let drawing = false;
+        let eraser = false;
+        const eraserBtn = document.getElementById('btn-sketch-eraser');
+        if (eraserBtn) {
+          eraserBtn.onclick = () => {
+            eraser = !eraser;
+            eraserBtn.classList.toggle('btn-primary', eraser);
+          };
+        }
+        const pencilChk = document.getElementById('sketch-pencil-only');
+        if (pencilChk) {
+          pencilChk.onchange = () => {
+            appData.settings.pencilOnly = pencilChk.checked;
+            saveData();
+          };
+        }
+        document.getElementById('btn-sketch-clear').onclick = () => {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        };
+        document.getElementById('btn-sketch-attach').onclick = () => {
+          const n = appData.notes.find(x => x.id === noteId);
+          if (!n) return;
+          if (!Array.isArray(n.sketches)) n.sketches = [];
+          n.sketches.push(canvas.toDataURL('image/png'));
+          n.updatedAt = getTodayStr();
+          saveData();
+          showToast('손필기가 노트에 첨부되었습니다.');
+          renderCurrentView();
+        };
+
+        function getPos(e) {
+          const r = canvas.getBoundingClientRect();
+          return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+        }
+        canvas.onpointerdown = (e) => {
+          if (appData.settings.pencilOnly && e.pointerType === 'touch') return;
+          drawing = true;
+          const p = getPos(e);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          canvas.setPointerCapture(e.pointerId);
+        };
+        canvas.onpointermove = (e) => {
+          if (!drawing) return;
+          const p = getPos(e);
+          ctx.lineTo(p.x, p.y);
+          ctx.strokeStyle = eraser ? '#FFFFFF' : (document.getElementById('sketch-color')?.value || '#111827');
+          ctx.lineWidth = eraser ? 16 : Number(document.getElementById('sketch-width')?.value || 4);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        };
+        canvas.onpointerup = () => { drawing = false; };
+        canvas.onpointercancel = () => { drawing = false; };
+      }
+
+      /* =======================================================================
+         11. [모듈 7] 수입·지출 관리
+      ======================================================================= */
+      function renderFinanceView(root) {
+        const txs = (appData.finance.transactions || []).filter(t => String(t.date || '').startsWith(financeMonthFilter));
+        const inc = txs.filter(t => t.type === '수입').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const exp = txs.filter(t => t.type === '지출').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const net = inc - exp;
+
+        const catMap = {};
+        txs.filter(t => t.type === '지출').forEach(t => {
+          catMap[t.category] = (catMap[t.category] || 0) + Number(t.amount || 0);
+        });
+        const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">수입 · 지출 관리</span>
+            </div>
+            <input type="month" id="fin-month-filter" value="${financeMonthFilter}" class="num" />
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              <div class="grid-3">
+                <div class="kpi-card"><div class="kpi-label">월간 수입</div><div class="kpi-val" style="color:var(--info);">${formatWon(inc)}</div></div>
+                <div class="kpi-card"><div class="kpi-label">월간 지출</div><div class="kpi-val" style="color:var(--danger);">${formatWon(exp)}</div></div>
+                <div class="kpi-card"><div class="kpi-label">순수익</div><div class="kpi-val" style="color:${net >= 0 ? 'var(--success)' : 'var(--danger)'};">${formatWon(net)}</div></div>
+              </div>
+
+              <div class="card no-print">
+                <div class="card-header"><div class="card-title">거래 내역 추가</div></div>
+                <div class="row">
+                  <input type="date" id="fin-date" value="${getTodayStr()}" />
+                  <select id="fin-type"><option value="지출">지출</option><option value="수입">수입</option></select>
+                  <select id="fin-cat">
+                    <option value="식비">식비</option><option value="교통/차량">교통/차량</option><option value="업무/사무">업무/사무</option>
+                    <option value="주거/통신">주거/통신</option><option value="자기계발">자기계발</option><option value="급여/사업">급여/사업</option><option value="기타">기타</option>
+                  </select>
+                  <input type="number" id="fin-amt" style="width:130px;" placeholder="금액(원)" />
+                  <input type="text" id="fin-memo" style="flex:1;" placeholder="내용/메모" />
+                  <button class="btn btn-burgundy btn-sm" data-action="add-tx">등록</button>
+                </div>
+              </div>
+
+              ${catEntries.length ? `
+                <div class="card">
+                  <div class="card-header"><div class="card-title">카테고리별 지출 비중</div></div>
+                  <div class="stack-sm">
+                    ${catEntries.map(([c, amt]) => {
+                      const pct = exp ? Math.round((amt / exp) * 100) : 0;
+                      return `<div class="row" style="gap:10px;">
+                        <span style="width:90px; font-weight:700; font-size:13px;">${esc(c)}</span>
+                        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+                        <span class="num" style="width:120px; text-align:right; font-weight:700; font-size:12.5px;">${formatWon(amt)} (${pct}%)</span>
+                      </div>`;
+                    }).join('')}
+                  </div>
+                </div>` : ''}
+
+              <div class="card" style="overflow-x:auto;">
+                <table class="data-table">
+                  <thead><tr><th>날짜</th><th>구분</th><th>카테고리</th><th>내용</th><th style="text-align:right;">금액</th><th class="no-print"></th></tr></thead>
+                  <tbody>
+                    ${txs.length ? txs.sort((a, b) => b.date.localeCompare(a.date)).map(t => `
+                      <tr>
+                        <td class="num">${esc(t.date)}</td>
+                        <td><span class="badge ${t.type === '수입' ? 'badge-info' : 'badge-danger'}">${esc(t.type)}</span></td>
+                        <td>${esc(t.category)}</td>
+                        <td>${esc(t.memo)}</td>
+                        <td class="num" style="text-align:right; font-weight:700;">${formatWon(t.amount)}</td>
+                        <td class="no-print" style="text-align:right;"><button class="btn btn-ghost btn-xs" data-action="delete-tx" data-id="${t.id}">✕</button></td>
+                      </tr>`).join('') : `<tr><td colspan="6" style="text-align:center; color:var(--ink-light); padding:18px;">해당 월의 거래 내역이 없습니다.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         12. [모듈 8] 차량 관리 (프로필, 소모품 교체 주기, 주유/연비)
+      ======================================================================= */
+      function renderVehicleView(root) {
+        const v = appData.vehicle;
+        const odo = Number(v.profile.odometer || 0);
+        const fuelLogs = [...(v.fuelLogs || [])].sort((a, b) => b.date.localeCompare(a.date));
+        const effs = fuelLogs.map(f => Number(f.eff || 0)).filter(x => x > 0);
+        const avgEff = effs.length ? (effs.reduce((a, b) => a + b, 0) / effs.length).toFixed(1) : '-';
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">차량 관리</span>
+              <span class="badge badge-gold num">평균 연비 ${avgEff} km/L</span>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              <div class="card">
+                <div class="card-header"><div class="card-title">차량 기본 정보</div></div>
+                <div class="grid-3">
+                  <label class="stack-sm"><span class="card-sub">차종</span><input type="text" data-action="edit-veh-profile" data-field="model" value="${esc(v.profile.model || '')}" placeholder="예: 그랜저 하이브리드" /></label>
+                  <label class="stack-sm"><span class="card-sub">차량번호</span><input type="text" data-action="edit-veh-profile" data-field="plate" value="${esc(v.profile.plate || '')}" placeholder="예: 12가 3456" /></label>
+                  <label class="stack-sm"><span class="card-sub">현재 누적 주행거리 (km)</span><input type="number" class="num" data-action="edit-veh-profile" data-field="odometer" value="${odo}" /></label>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><div class="card-title">소모품 교체 주기 트래커</div></div>
+                <div class="row no-print" style="margin-bottom:10px;">
+                  <input type="text" id="veh-con-name" placeholder="소모품명 (예: 와이퍼)" />
+                  <input type="number" id="veh-con-int" style="width:140px;" placeholder="교체주기(km)" value="10000" />
+                  <button class="btn btn-primary btn-sm" data-action="add-consumable">항목 추가</button>
+                </div>
+                <div class="grid-2">
+                  ${(v.consumables || []).map(c => {
+                    const nextKm = Number(c.lastKm || 0) + Number(c.intervalKm || 10000);
+                    const rem = nextKm - odo;
+                    const warn = rem <= 1000;
+                    return `
+                      <div style="padding:11px; border:1px solid ${warn ? '#FCA5A5' : 'var(--border-warm)'}; background:${warn ? '#FEF2F2' : 'var(--bg-subtle)'}; border-radius:8px;">
+                        <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+                          <strong>${esc(c.name)}</strong>
+                          <span class="badge ${rem <= 0 ? 'badge-danger' : warn ? 'badge-gold' : 'badge-success'} num">${rem <= 0 ? '교체 초과 ' + Math.abs(rem).toLocaleString() + 'km' : '잔여 ' + rem.toLocaleString() + 'km'}</span>
+                        </div>
+                        <div class="row" style="justify-content:space-between; font-size:12px; color:var(--ink-muted);">
+                          <span class="num">최근: ${Number(c.lastKm || 0).toLocaleString()}km (${esc(c.lastDate || '-')}) / 주기 ${Number(c.intervalKm || 0).toLocaleString()}km</span>
+                          <div class="row no-print" style="gap:4px;">
+                            <button class="btn btn-gold btn-xs" data-action="reset-consumable" data-id="${c.id}">교체완료</button>
+                            <button class="btn btn-ghost btn-xs" data-action="delete-consumable" data-id="${c.id}">✕</button>
+                          </div>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><div class="card-title">주유 및 연비 기록</div></div>
+                <div class="row no-print" style="margin-bottom:10px;">
+                  <input type="date" id="fuel-date" value="${getTodayStr()}" />
+                  <input type="number" id="fuel-odo" style="width:120px;" placeholder="주행거리(km)" value="${odo || ''}" />
+                  <input type="number" step="0.01" id="fuel-liters" style="width:100px;" placeholder="주유량(L)" />
+                  <input type="number" id="fuel-cost" style="width:120px;" placeholder="금액(원)" />
+                  <button class="btn btn-burgundy btn-sm" data-action="add-fuel">주유 기록</button>
+                </div>
+                <table class="data-table">
+                  <thead><tr><th>날짜</th><th>누적거리</th><th>주유량</th><th>금액</th><th>구간연비</th><th class="no-print"></th></tr></thead>
+                  <tbody>
+                    ${fuelLogs.length ? fuelLogs.map(f => `
+                      <tr>
+                        <td class="num">${esc(f.date)}</td>
+                        <td class="num">${Number(f.odo || 0).toLocaleString()} km</td>
+                        <td class="num">${esc(f.liters)} L</td>
+                        <td class="num">${formatWon(f.cost)}</td>
+                        <td class="num" style="font-weight:700; color:var(--info);">${f.eff ? f.eff + ' km/L' : '-'}</td>
+                        <td class="no-print" style="text-align:right;"><button class="btn btn-ghost btn-xs" data-action="delete-fuel" data-id="${f.id}">✕</button></td>
+                      </tr>`).join('') : `<tr><td colspan="6" style="text-align:center; color:var(--ink-light); padding:14px;">주유 기록이 없습니다.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         13. [모듈 9] 주요 정보 관리 (Executive Vault UI)
+      ======================================================================= */
+      const VAULT_SCHEMAS = {
+        '금융·계좌': [
+          { k: 'f1', label: '은행 / 기관명', mask: false },
+          { k: 'f2', label: '계좌번호 / 카드번호', mask: true },
+          { k: 'f3', label: '예금주', mask: false },
+          { k: 'f4', label: '용도 / 메모', mask: false }
+        ],
+        '계정·인증': [
+          { k: 'f1', label: '서비스명', mask: false },
+          { k: 'f2', label: '아이디', mask: false },
+          { k: 'f3', label: '비밀번호', mask: true },
+          { k: 'f4', label: 'URL / 메모', mask: false }
+        ],
+        '사업자·기관': [
+          { k: 'f1', label: '상호 / 기관명', mask: false },
+          { k: 'f2', label: '등록번호', mask: false },
+          { k: 'f3', label: '대표자 / 담당자', mask: false },
+          { k: 'f4', label: '주소 / 메모', mask: false }
+        ],
+        '부동산·자산': [
+          { k: 'f1', label: '자산명', mask: false },
+          { k: 'f2', label: '소재지 / 식별번호', mask: false },
+          { k: 'f3', label: '계약 / 보증정보', mask: false },
+          { k: 'f4', label: '메모', mask: false }
+        ],
+        '일반·기타': [
+          { k: 'f1', label: '제목', mask: false },
+          { k: 'f2', label: '핵심 값', mask: true },
+          { k: 'f3', label: '상세 내용', mask: false }
+        ]
+      };
+
+      function renderVaultView(root) {
+        const cats = Object.keys(VAULT_SCHEMAS);
+        const schema = VAULT_SCHEMAS[vaultCatFilter] || VAULT_SCHEMAS['금융·계좌'];
+        const items = (appData.vault || []).filter(v => v.category === vaultCatFilter);
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">주요 정보 관리</span>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              <div class="vault-banner">
+                <div>
+                  <div style="font-size:15px; font-weight:800; color:#F59E0B; letter-spacing:0.04em;">EXECUTIVE VAULT</div>
+                  <div style="font-size:12.5px; color:#CBD5E1; margin-top:2px;">카테고리별 맞춤 입력 체계 · 민감 정보 마스킹 및 원클릭 복사 지원</div>
+                </div>
+                <div class="tabs">
+                  ${cats.map(c => `<button class="tab-btn ${vaultCatFilter === c ? 'active' : ''}" style="${vaultCatFilter === c ? 'background:#F59E0B;color:#111827;' : 'background:rgba(255,255,255,0.1);color:#F8FAFC;'}" data-action="set-vault-cat" data-cat="${c}">${c}</button>`).join('')}
+                </div>
+              </div>
+
+              <div class="card no-print">
+                <div class="card-header"><div class="card-title">${vaultCatFilter} 새 항목 등록</div></div>
+                <div class="grid-2">
+                  ${schema.map(f => `<label class="stack-sm"><span class="card-sub">${f.label}</span><input type="text" id="vault-in-${f.k}" placeholder="${f.label} 입력..." /></label>`).join('')}
+                </div>
+                <div style="margin-top:10px; text-align:right;">
+                  <button class="btn btn-primary btn-sm" data-action="add-vault-item">금고에 저장</button>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                ${items.length ? items.map(item => `
+                  <div class="vault-card">
+                    <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+                      <strong style="font-size:15px;">${esc(item.data?.f1 || '항목')}</strong>
+                      <div class="row no-print" style="gap:4px;">
+                        <button class="btn btn-outline btn-xs" data-action="toggle-vault-mask" data-id="${item.id}">${vaultUnmasked[item.id] ? '🙈 숨기기' : '👁 보기'}</button>
+                        <button class="btn btn-danger btn-xs" data-action="delete-vault-item" data-id="${item.id}">삭제</button>
+                      </div>
+                    </div>
+                    ${schema.slice(1).map(f => {
+                      const val = item.data?.[f.k] || '';
+                      if (!val) return '';
+                      const shown = (f.mask && !vaultUnmasked[item.id]) ? '••••••••' : val;
+                      return `<div class="vault-field">
+                        <div style="min-width:0;">
+                          <div style="font-size:11px; color:var(--ink-muted); font-weight:700;">${f.label}</div>
+                          <div class="full-text num" style="font-weight:700; font-size:13.5px;">${esc(shown)}</div>
+                        </div>
+                        <button class="btn btn-outline btn-xs no-print" data-action="copy-vault-val" data-id="${item.id}" data-key="${f.k}">복사</button>
+                      </div>`;
+                    }).join('')}
+                  </div>`).join('') : `<div class="card-sub">등록된 ${vaultCatFilter} 정보가 없습니다.</div>`}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         14. [모듈 10] 연락처 (심플 주소록 — 고객상담관리와 완전 분리)
+      ======================================================================= */
+      function renderContactsView(root) {
+        const groups = ['전체', '가족/지인', '업무', '거래처', '기타'];
+        const list = (appData.contacts || []).filter(c => {
+          if (contactGroupFilter !== '전체' && c.group !== contactGroupFilter) return false;
+          if (contactSearchQuery.trim()) {
+            const q = contactSearchQuery.toLowerCase();
+            return [c.name, c.org, c.phone, c.email, c.role, c.memo].some(x => (x || '').toLowerCase().includes(q));
+          }
+          return true;
+        });
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">연락처</span>
+              <span class="badge badge-muted num">${list.length}명</span>
+            </div>
+            <div class="row no-print">
+              <input type="text" id="contact-search-in" value="${esc(contactSearchQuery)}" placeholder="이름·직장·전화 검색..." />
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              <div class="tabs no-print">
+                ${groups.map(g => `<button class="tab-btn ${contactGroupFilter === g ? 'active' : ''}" data-action="set-contact-group" data-group="${g}">${g}</button>`).join('')}
+              </div>
+
+              <div class="card no-print">
+                <div class="card-header"><div class="card-title">새 연락처 등록</div></div>
+                <div class="grid-3">
+                  <input type="text" id="ct-name" placeholder="이름 *" />
+                  <select id="ct-group"><option value="업무">업무</option><option value="가족/지인">가족/지인</option><option value="거래처">거래처</option><option value="기타">기타</option></select>
+                  <input type="text" id="ct-org" placeholder="직장 / 소속" />
+                  <input type="text" id="ct-phone" placeholder="연락처" />
+                  <input type="text" id="ct-email" placeholder="이메일" />
+                  <input type="text" id="ct-role" placeholder="직책 / 관계" />
+                </div>
+                <div class="row" style="margin-top:8px;">
+                  <input type="text" id="ct-memo" style="flex:1;" placeholder="간단 메모" />
+                  <button class="btn btn-primary btn-sm" data-action="add-contact">연락처 추가</button>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                ${list.length ? list.map(c => `
+                  <div class="card" style="padding:12px;">
+                    <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+                      <div>
+                        <strong style="font-size:15px;">${esc(c.name)}</strong>
+                        ${c.role ? `<span class="card-sub" style="margin-left:5px;">${esc(c.role)}</span>` : ''}
+                      </div>
+                      <span class="badge badge-muted">${esc(c.group || '기타')}</span>
+                    </div>
+                    <div class="stack-sm" style="font-size:13px;">
+                      ${c.org ? `<div><strong>소속:</strong> ${esc(c.org)}</div>` : ''}
+                      ${c.phone ? `<div class="num"><strong>전화:</strong> ${esc(c.phone)} <button class="btn btn-ghost btn-xs no-print" data-action="copy-text" data-val="${esc(c.phone)}">복사</button></div>` : ''}
+                      ${c.email ? `<div><strong>메일:</strong> ${esc(c.email)}</div>` : ''}
+                      ${c.memo ? `<div class="card-sub full-text">${esc(c.memo)}</div>` : ''}
+                    </div>
+                    <div style="text-align:right; margin-top:6px;" class="no-print">
+                      <button class="btn btn-ghost btn-xs" style="color:var(--danger);" data-action="delete-contact" data-id="${c.id}">삭제</button>
+                    </div>
+                  </div>`).join('') : `<div class="card-sub">등록된 연락처가 없습니다.</div>`}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         15. [모듈 11] 고객상담관리 (전용 CRM — 학생등록·부동산·행정사건·기타)
+      ======================================================================= */
+      const CRM_SCHEMAS = {
+        '학생등록 상담': [
+          { k: 'clientName', label: '학생명 *' },
+          { k: 'phone', label: '학부모 연락처' },
+          { k: 'f1', label: '학교 / 학년' },
+          { k: 'f2', label: '희망 과목' },
+          { k: 'f3', label: '현재 성적 / 특이사항' }
+        ],
+        '부동산 매물접수': [
+          { k: 'clientName', label: '의뢰인명 *' },
+          { k: 'phone', label: '연락처' },
+          { k: 'f1', label: '매물종류 / 거래유형' },
+          { k: 'f2', label: '소재지' },
+          { k: 'f3', label: '희망가격 / 조건' }
+        ],
+        '행정 사건접수': [
+          { k: 'clientName', label: '의뢰인명 *' },
+          { k: 'phone', label: '연락처' },
+          { k: 'f1', label: '사건유형' },
+          { k: 'f2', label: '관할기관' },
+          { k: 'f3', label: '기한 / 핵심쟁점' }
+        ],
+        '기타 상담': [
+          { k: 'clientName', label: '고객명 *' },
+          { k: 'phone', label: '연락처' },
+          { k: 'f1', label: '상담 주제' }
+        ]
+      };
+
+      let crmFormType = '학생등록 상담';
+
+      function renderCrmView(root) {
+        const types = ['전체', ...Object.keys(CRM_SCHEMAS)];
+        const list = (appData.consultations || []).filter(c => crmTypeFilter === '전체' || c.type === crmTypeFilter);
+        if (!activeCrmId && list.length) activeCrmId = list[0].id;
+        const sel = list.find(c => c.id === activeCrmId) || list[0] || null;
+        if (sel) activeCrmId = sel.id;
+
+        const formFields = CRM_SCHEMAS[crmFormType] || CRM_SCHEMAS['기타 상담'];
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">고객상담관리 (CRM)</span>
+              <span class="badge badge-burgundy num">${list.length}건</span>
+            </div>
+            <div class="tabs no-print">
+              ${types.map(t => `<button class="tab-btn ${crmTypeFilter === t ? 'active' : ''}" data-action="set-crm-filter" data-type="${t}">${t}</button>`).join('')}
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              <div class="card no-print">
+                <div class="card-header">
+                  <div class="card-title">신규 상담 접수</div>
+                  <select id="crm-form-type-sel">
+                    ${Object.keys(CRM_SCHEMAS).map(t => `<option value="${t}" ${crmFormType === t ? 'selected' : ''}>${t}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="grid-3">
+                  ${formFields.map(f => `<input type="text" id="crm-in-${f.k}" placeholder="${f.label}" />`).join('')}
+                  <select id="crm-in-status"><option value="접수">접수</option><option value="진행중">진행중</option><option value="완료">완료</option><option value="보류">보류</option></select>
+                </div>
+                <textarea id="crm-in-summary" style="margin-top:8px; min-height:60px;" placeholder="초기 상담 내용을 상세히 기록하세요..."></textarea>
+                <div style="margin-top:8px; text-align:right;">
+                  <button class="btn btn-burgundy btn-sm" data-action="add-crm-item">상담 접수 등록</button>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:300px 1fr; gap:14px; align-items:start;">
+                <div class="card stack-sm" style="max-height:60vh; overflow-y:auto;">
+                  ${list.length ? list.map(c => `
+                    <button style="text-align:left; padding:9px 10px; border-radius:8px; border:1px solid ${sel && sel.id === c.id ? 'var(--burgundy)' : '#ECEAE4'}; background:${sel && sel.id === c.id ? 'var(--burgundy-soft)' : 'var(--bg-subtle)'};" data-action="select-crm" data-id="${c.id}">
+                      <div class="row" style="justify-content:space-between; margin-bottom:3px;">
+                        <strong style="font-size:13.5px;">${esc(c.data?.clientName || '고객')}</strong>
+                        <span class="badge ${c.status === '완료' ? 'badge-success' : c.status === '진행중' ? 'badge-info' : 'badge-gold'}">${esc(c.status)}</span>
+                      </div>
+                      <div style="font-size:11.5px; color:var(--ink-muted);">${esc(c.type)} · ${esc(c.createdAt || '')}</div>
+                    </button>`).join('') : `<div class="card-sub">접수된 상담이 없습니다.</div>`}
+                </div>
+
+                <div class="card stack">
+                  ${sel ? `
+                    <div class="row" style="justify-content:space-between; border-bottom:1px solid #ECEAE4; padding-bottom:10px;">
+                      <div>
+                        <span class="badge badge-burgundy">${esc(sel.type)}</span>
+                        <strong style="font-size:17px; margin-left:6px;">${esc(sel.data?.clientName || '고객')}</strong>
+                        <span class="card-sub num" style="margin-left:8px;">${esc(sel.data?.phone || '')}</span>
+                      </div>
+                      <div class="row no-print">
+                        <select data-action="change-crm-status" data-id="${sel.id}" style="font-size:12px; padding:4px 6px;">
+                          ${['접수', '진행중', '완료', '보류'].map(st => `<option value="${st}" ${sel.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                        <input type="date" id="crm-send-date" value="${getTodayStr()}" class="num" style="font-size:12px; padding:4px 6px;" />
+                        <button class="btn btn-gold btn-xs" data-action="send-crm-daily" data-id="${sel.id}">📅 일일 업무로 보내기</button>
+                        <button class="btn btn-danger btn-xs" data-action="delete-crm" data-id="${sel.id}">삭제</button>
+                      </div>
+                    </div>
+
+                    <div class="grid-3">
+                      ${(CRM_SCHEMAS[sel.type] || CRM_SCHEMAS['기타 상담']).slice(2).map(f => `
+                        <div style="padding:8px; background:var(--bg-subtle); border-radius:6px;">
+                          <div style="font-size:11px; color:var(--ink-muted); font-weight:700;">${f.label}</div>
+                          <div class="full-text" style="font-weight:700; font-size:13px; margin-top:2px;">${esc(sel.data?.[f.k] || '-')}</div>
+                        </div>`).join('')}
+                    </div>
+
+                    <div>
+                      <div style="font-size:12px; font-weight:800; color:var(--ink-muted); margin-bottom:4px;">초기 상담 내용</div>
+                      <textarea data-action="edit-crm-summary" data-id="${sel.id}" style="background:var(--bg-subtle);">${esc(sel.summary || '')}</textarea>
+                    </div>
+
+                    <div>
+                      <div style="font-size:12.5px; font-weight:800; color:var(--navy); margin-bottom:6px;">진행 · 후속 상담 이력 (${(sel.logs || []).length}건)</div>
+                      <div class="row no-print" style="margin-bottom:8px;">
+                        <input type="text" id="crm-log-in" style="flex:1;" placeholder="후속 상담·진행 이력 기록 후 Enter..." />
+                        <button class="btn btn-primary btn-sm" data-action="add-crm-log" data-id="${sel.id}">이력 추가</button>
+                      </div>
+                      <div class="stack-sm">
+                        ${(sel.logs || []).map(l => `
+                          <div style="padding:8px 10px; border-left:3px solid var(--gold); background:var(--bg-subtle); border-radius:6px;">
+                            <div class="num" style="font-size:11px; color:var(--ink-muted); font-weight:700;">${esc(l.at)}</div>
+                            <div class="full-text" style="font-size:13px; margin-top:2px;">${esc(l.text)}</div>
+                          </div>`).join('') || `<div class="card-sub">후속 이력이 없습니다.</div>`}
+                      </div>
+                    </div>
+                  ` : `<div class="card-sub">좌측에서 상담 건을 선택하세요.</div>`}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         16. 전역 통합 검색 (⌘K / Ctrl+K)
+      ======================================================================= */
+      function runGlobalSearch(q) {
+        const resEl = document.getElementById('global-search-results');
+        if (!resEl) return;
+        const term = (q || '').trim().toLowerCase();
+        if (!term) {
+          resEl.innerHTML = `<div class="card-sub">검색어를 입력하세요 (업무, 기록, 월간일정, 목표, 노트, 연락처, 고객상담, 주요정보).</div>`;
+          return;
+        }
+        const hits = [];
+
+        Object.entries(appData.daily || {}).forEach(([date, d]) => {
+          (d.tasks || []).forEach(t => {
+            if ((t.title || '').toLowerCase().includes(term)) hits.push({ cat: '일일 업무', title: `${date} — ${t.title}`, view: 'daily', date });
+          });
+          Object.entries(d.logs || {}).forEach(([k, v]) => {
+            if ((v || '').toLowerCase().includes(term)) hits.push({ cat: `일일 ${k}`, title: `${date} — ${v.slice(0, 60)}`, view: 'daily', date });
+          });
+        });
+        Object.entries(appData.monthly || {}).forEach(([mk, m]) => {
+          Object.entries(m.memos || {}).forEach(([date, v]) => {
+            if ((v || '').toLowerCase().includes(term)) hits.push({ cat: '월간 일정', title: `${date} — ${v.slice(0, 60)}`, view: 'daily', date });
+          });
+        });
+        (appData.mission.goals || []).forEach(g => {
+          if ((g.title || '').toLowerCase().includes(term)) hits.push({ cat: '목표', title: g.title, view: 'mission' });
+        });
+        (appData.notes || []).forEach(n => {
+          if ((n.title + ' ' + n.body + ' ' + n.tags).toLowerCase().includes(term)) hits.push({ cat: '노트', title: n.title || '제목 없음', view: 'notes', id: n.id });
+        });
+        (appData.contacts || []).forEach(c => {
+          if ((c.name + ' ' + c.org + ' ' + c.phone).toLowerCase().includes(term)) hits.push({ cat: '연락처', title: `${c.name} (${c.org || c.phone || ''})`, view: 'contacts' });
+        });
+        (appData.consultations || []).forEach(c => {
+          if ((JSON.stringify(c.data) + ' ' + c.summary).toLowerCase().includes(term)) hits.push({ cat: c.type, title: c.data?.clientName || '고객', view: 'crm', id: c.id });
+        });
+        (appData.vault || []).forEach(v => {
+          if (JSON.stringify(v.data).toLowerCase().includes(term)) hits.push({ cat: v.category, title: v.data?.f1 || '주요정보', view: 'vault' });
+        });
+
+        resEl.innerHTML = hits.length ? hits.slice(0, 30).map(h => `
+          <button class="task-row" style="width:100%; text-align:left;" data-action="search-jump" data-view="${h.view}" data-date="${h.date || ''}" data-id="${h.id || ''}">
+            <span class="badge badge-burgundy">${esc(h.cat)}</span>
+            <span style="flex:1; font-weight:600; font-size:13px;">${esc(h.title)}</span>
+            <span style="font-size:11px; color:var(--ink-light);">이동</span>
+          </button>`).join('') : `<div class="card-sub">검색 결과가 없습니다.</div>`;
+      }
+
+      /* =======================================================================
+         17. 이벤트 위임 (Clean Event Delegation — 따옴표 오류 원천 차단)
+      ======================================================================= */
+      function bindGlobalEvents() {
+        // 사이드바 메뉴 클릭
+        document.getElementById('sb-nav').addEventListener('click', (e) => {
+          const btn = e.target.closest('.sb-item');
+          if (btn && btn.dataset.view) switchView(btn.dataset.view);
+        });
+
+        document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+        // 상단 검색 & 하단 유틸리티
+        document.getElementById('btn-open-search').addEventListener('click', () => {
+          document.getElementById('search-modal').classList.add('open');
+          const inp = document.getElementById('global-search-input');
+          inp.value = '';
+          runGlobalSearch('');
+          setTimeout(() => inp.focus(), 50);
+        });
+        document.getElementById('global-search-input').addEventListener('input', (e) => runGlobalSearch(e.target.value));
+
+        document.getElementById('btn-open-settings').addEventListener('click', () => {
+          document.getElementById('set-font-size').value = appData.settings.fontSize;
+          document.getElementById('set-density').value = appData.settings.density;
+          document.getElementById('set-sidebar-w').value = appData.settings.sidebarW;
+          document.getElementById('set-swap-daily').checked = Boolean(appData.settings.swapDaily);
+          document.getElementById('settings-modal').classList.add('open');
+        });
+
+        document.getElementById('btn-print-page').addEventListener('click', () => window.print());
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          try {
+            const url = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' }));
+            const a = document.createElement('a');
+            a.href = url; a.download = `franklin-planner-v8-${getTodayStr()}.json`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('JSON 백업 파일이 다운로드되었습니다.');
+          } catch (e) { showToast('백업 파일 생성에 실패했습니다.'); }
+        });
+
+        document.getElementById('btn-import-json').addEventListener('click', () => {
+          document.getElementById('import-file-input').click();
+        });
+
+        document.getElementById('import-file-input').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              appData = normalizeData(parsed);
+              saveData();
+              applySettings();
+              renderCurrentView();
+              showToast('백업 데이터를 성공적으로 복원했습니다.');
+            } catch (err) { showToast('올바른 JSON 백업 파일이 아닙니다.'); }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // 설정 변경
+        ['set-font-size', 'set-density', 'set-sidebar-w', 'set-swap-daily'].forEach(id => {
+          document.getElementById(id).addEventListener('change', () => {
+            appData.settings.fontSize = document.getElementById('set-font-size').value;
+            appData.settings.density = document.getElementById('set-density').value;
+            appData.settings.sidebarW = document.getElementById('set-sidebar-w').value;
+            appData.settings.swapDaily = document.getElementById('set-swap-daily').checked;
+            saveData();
+            applySettings();
+            if (currentView === 'daily') renderCurrentView();
+          });
+        });
+
+        // PWA 파일 다운로드
+        document.getElementById('btn-dl-manifest').addEventListener('click', () => {
+          try {
+            const m = { name: '프랭클린 플래너 v8', short_name: '프랭클린', start_url: './franklin_planner.html', display: 'standalone', background_color: '#F5F3EE', theme_color: '#111827' };
+            const url = URL.createObjectURL(new Blob([JSON.stringify(m, null, 2)], { type: 'application/json' }));
+            const a = document.createElement('a'); a.href = url; a.download = 'manifest.json';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+            showToast('manifest.json 저장 완료');
+          } catch (e) {}
+        });
+        document.getElementById('btn-dl-icon').addEventListener('click', () => {
+          try {
+            const dataUrl = generateIconDataUrl(512);
+            if (!dataUrl) return;
+            const a = document.createElement('a'); a.href = dataUrl; a.download = 'icon-512.png';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            showToast('앱 아이콘 저장 완료');
+          } catch (e) {}
+        });
+
+        // 모달 닫기
+        document.addEventListener('click', (e) => {
+          const closeBtn = e.target.closest('[data-close-modal]');
+          if (closeBtn) {
+            document.getElementById(closeBtn.dataset.closeModal)?.classList.remove('open');
+          }
+          if (e.target.classList.contains('modal-overlay')) {
+            e.target.classList.remove('open');
+          }
+        });
+
+        // 단축키 Cmd/Ctrl+K
+        document.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            document.getElementById('btn-open-search').click();
+          } else if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+          }
+        });
+
+        // 메인 영역 클릭 이벤트 위임
+        document.addEventListener('click', handleActionClick);
+        document.addEventListener('input', handleActionInput);
+        document.addEventListener('change', handleActionChange);
+        document.addEventListener('keydown', handleActionKeydown);
+      }
+
+      function handleActionClick(e) {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const act = el.dataset.action;
+
+        if (act === 'toggle-sidebar') {
+          document.getElementById('sidebar').classList.toggle('open');
+          document.getElementById('sidebar-backdrop').classList.toggle('open');
+          return;
+        }
+        if (act === 'copy-text') { copyText(el.dataset.val); return; }
+        if (act === 'goto-daily-date') { currentDailyDate = el.dataset.date; switchView('daily'); return; }
+        if (act === 'goto-monthly-of-daily') {
+          currentMonthYear = Number(currentDailyDate.slice(0, 4));
+          currentMonthNum = Number(currentDailyDate.slice(5, 7));
+          switchView('monthly'); return;
+        }
+        if (act === 'goto-mission') { switchView('mission'); return; }
+        if (act === 'search-jump') {
+          document.getElementById('search-modal').classList.remove('open');
+          if (el.dataset.date) currentDailyDate = el.dataset.date;
+          if (el.dataset.view === 'notes' && el.dataset.id) activeNoteId = el.dataset.id;
+          if (el.dataset.view === 'crm' && el.dataset.id) activeCrmId = el.dataset.id;
+          switchView(el.dataset.view || 'daily');
+          return;
+        }
+
+        // 일일 액션
+        if (act === 'daily-offset') { currentDailyDate = offsetDate(currentDailyDate, Number(el.dataset.delta)); renderCurrentView(); return; }
+        if (act === 'daily-today') { currentDailyDate = getTodayStr(); renderCurrentView(); return; }
+        if (act === 'cycle-quick-prio') {
+          currentQuickPrio = currentQuickPrio === 'A' ? 'B' : currentQuickPrio === 'B' ? 'C' : 'A';
+          renderCurrentView(); return;
+        }
+        if (act === 'add-daily-task') { addDailyTaskFromBar(); return; }
+        if (act === 'cycle-task-status') {
+          const t = ensureDaily(currentDailyDate).tasks.find(x => x.id === el.dataset.id);
+          if (!t) return;
+          const seq = ['todo', 'done', 'moved', 'cancel'];
+          t.status = seq[(seq.indexOf(t.status) + 1) % seq.length];
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'cycle-task-prio') {
+          const t = ensureDaily(currentDailyDate).tasks.find(x => x.id === el.dataset.id);
+          if (!t) return;
+          t.prio = t.prio === 'A' ? 'B' : t.prio === 'B' ? 'C' : 'A';
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-daily-task') {
+          const d = ensureDaily(currentDailyDate);
+          d.tasks = d.tasks.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'bring-yesterday') {
+          const yDate = offsetDate(currentDailyDate, -1);
+          const yTasks = (appData.daily[yDate]?.tasks || []).filter(t => t.status === 'todo');
+          if (!yTasks.length) { showToast('어제 미완료 업무가 없습니다.'); return; }
+          const cur = ensureDaily(currentDailyDate);
+          yTasks.forEach(t => {
+            cur.tasks.push({ id: uid(), prio: t.prio, title: t.title, status: 'todo' });
+            t.status = 'moved';
+          });
+          saveData(); renderCurrentView();
+          showToast(`어제 미완료 업무 ${yTasks.length}건을 가져왔습니다.`);
+          return;
+        }
+        if (act === 'set-log-tab') { currentLogTab = el.dataset.cat; renderCurrentView(); return; }
+        if (act === 'append-quick-log') { appendQuickLog(); return; }
+
+        // 목표 실천사항 토글 (전 모듈 연동)
+        if (act === 'toggle-goal-action') {
+          const g = appData.mission.goals.find(x => x.id === el.dataset.goalId);
+          const a = g?.actions?.find(x => x.id === el.dataset.actionId);
+          if (!a) return;
+          a.done = !a.done;
+          recalcGoalProgress(g);
+          saveData(); renderCurrentView();
+          showToast(`목표 "${g.title}" 달성률 ${g.progress}%`);
+          return;
+        }
+
+        // 주간 액션
+        if (act === 'week-offset') { currentWeekAnchor = offsetDate(currentWeekAnchor, Number(el.dataset.delta)); renderCurrentView(); return; }
+        if (act === 'week-today') { currentWeekAnchor = getTodayStr(); renderCurrentView(); return; }
+        if (act === 'add-weekly-rock') {
+          const role = document.getElementById('wk-role-input')?.value.trim() || '업무';
+          const goal = document.getElementById('wk-goal-input')?.value.trim();
+          if (!goal) return;
+          ensureWeek(getMondayOf(currentWeekAnchor)).rocks.push({ id: uid(), role, goal });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-weekly-rock') {
+          const wk = ensureWeek(getMondayOf(currentWeekAnchor));
+          wk.rocks = wk.rocks.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'toggle-weekly-task') {
+          const t = ensureDaily(el.dataset.date).tasks.find(x => x.id === el.dataset.id);
+          if (!t) return;
+          t.status = t.status === 'done' ? 'todo' : 'done';
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-weekly-task') {
+          const d = ensureDaily(el.dataset.date);
+          d.tasks = d.tasks.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+
+        // 월간/연간 네비
+        if (act === 'month-offset') {
+          const dt = new Date(currentMonthYear, currentMonthNum - 1 + Number(el.dataset.delta), 1);
+          currentMonthYear = dt.getFullYear(); currentMonthNum = dt.getMonth() + 1;
+          renderCurrentView(); return;
+        }
+        if (act === 'month-today') {
+          const t = getTodayStr(); currentMonthYear = Number(t.slice(0, 4)); currentMonthNum = Number(t.slice(5, 7));
+          renderCurrentView(); return;
+        }
+        if (act === 'year-offset') { currentYearNum += Number(el.dataset.delta); renderCurrentView(); return; }
+        if (act === 'year-today') { currentYearNum = Number(getTodayStr().slice(0, 4)); renderCurrentView(); return; }
+        if (act === 'goto-month-num') { currentMonthYear = currentYearNum; currentMonthNum = Number(el.dataset.month); switchView('monthly'); return; }
+        if (act === 'add-milestone') {
+          const date = document.getElementById('yr-ms-date')?.value;
+          const title = document.getElementById('yr-ms-title')?.value.trim();
+          if (!title) return;
+          appData.yearly.milestones.push({ id: uid(), date, title });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-milestone') {
+          appData.yearly.milestones = appData.yearly.milestones.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+
+        // 사명/가치/목표/버킷
+        if (act === 'add-core-value') {
+          const title = document.getElementById('val-title-in')?.value.trim();
+          const desc = document.getElementById('val-desc-in')?.value.trim();
+          if (!title) return;
+          appData.mission.values.push({ id: uid(), title, desc });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-core-value') {
+          appData.mission.values = appData.mission.values.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'add-goal') {
+          const category = document.getElementById('goal-cat-in')?.value;
+          const title = document.getElementById('goal-title-in')?.value.trim();
+          const targetDate = document.getElementById('goal-target-in')?.value;
+          if (!title) return;
+          appData.mission.goals.push({ id: uid(), category, title, targetDate, progress: 0, actions: [] });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-goal') {
+          appData.mission.goals = appData.mission.goals.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'add-goal-action') {
+          const g = appData.mission.goals.find(x => x.id === el.dataset.id);
+          const date = document.getElementById('ga-date-' + el.dataset.id)?.value || getTodayStr();
+          const text = document.getElementById('ga-text-' + el.dataset.id)?.value.trim();
+          if (!g || !text) return;
+          if (!Array.isArray(g.actions)) g.actions = [];
+          g.actions.push({ id: uid(), date, text, done: false });
+          recalcGoalProgress(g);
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-goal-action') {
+          const g = appData.mission.goals.find(x => x.id === el.dataset.goalId);
+          if (!g) return;
+          g.actions = (g.actions || []).filter(x => x.id !== el.dataset.actionId);
+          recalcGoalProgress(g);
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'add-bucket') {
+          const text = document.getElementById('bucket-in')?.value.trim();
+          if (!text) return;
+          appData.mission.buckets.push({ id: uid(), text, done: false, doneDate: '' });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'toggle-bucket') {
+          const b = appData.mission.buckets.find(x => x.id === el.dataset.id);
+          if (!b) return;
+          b.done = !b.done; b.doneDate = b.done ? getTodayStr() : '';
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-bucket') {
+          appData.mission.buckets = appData.mission.buckets.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+
+        // 노트
+        if (act === 'add-note') {
+          const n = { id: uid(), title: '새 노트', tags: '', body: '', sketches: [], updatedAt: getTodayStr() };
+          appData.notes.unshift(n); activeNoteId = n.id;
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'select-note') { activeNoteId = el.dataset.id; renderCurrentView(); return; }
+        if (act === 'toggle-sketch') { sketchOpen = !sketchOpen; renderCurrentView(); return; }
+        if (act === 'delete-note') {
+          appData.notes = appData.notes.filter(x => x.id !== el.dataset.id);
+          activeNoteId = appData.notes[0]?.id || null;
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-sketch') {
+          const n = appData.notes.find(x => x.id === el.dataset.id);
+          if (!n) return;
+          n.sketches.splice(Number(el.dataset.idx), 1);
+          saveData(); renderCurrentView(); return;
+        }
+
+        // 재무
+        if (act === 'add-tx') {
+          const date = document.getElementById('fin-date')?.value || getTodayStr();
+          const type = document.getElementById('fin-type')?.value;
+          const category = document.getElementById('fin-cat')?.value;
+          const amount = Number(document.getElementById('fin-amt')?.value || 0);
+          const memo = document.getElementById('fin-memo')?.value.trim();
+          if (!amount) { showToast('금액을 입력하세요.'); return; }
+          appData.finance.transactions.push({ id: uid(), date, type, category, amount, memo });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-tx') {
+          appData.finance.transactions = appData.finance.transactions.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+
+        // 차량
+        if (act === 'add-consumable') {
+          const name = document.getElementById('veh-con-name')?.value.trim();
+          const intervalKm = Number(document.getElementById('veh-con-int')?.value || 10000);
+          if (!name) return;
+          appData.vehicle.consumables.push({ id: uid(), name, intervalKm, lastKm: Number(appData.vehicle.profile.odometer || 0), lastDate: getTodayStr() });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'reset-consumable') {
+          const c = appData.vehicle.consumables.find(x => x.id === el.dataset.id);
+          if (!c) return;
+          c.lastKm = Number(appData.vehicle.profile.odometer || 0);
+          c.lastDate = getTodayStr();
+          saveData(); renderCurrentView();
+          showToast(`${c.name} 교체 완료로 갱신되었습니다.`);
+          return;
+        }
+        if (act === 'delete-consumable') {
+          appData.vehicle.consumables = appData.vehicle.consumables.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'add-fuel') {
+          const date = document.getElementById('fuel-date')?.value || getTodayStr();
+          const odo = Number(document.getElementById('fuel-odo')?.value || 0);
+          const liters = Number(document.getElementById('fuel-liters')?.value || 0);
+          const cost = Number(document.getElementById('fuel-cost')?.value || 0);
+          if (!odo || !liters) { showToast('주행거리와 주유량을 입력하세요.'); return; }
+          const prev = [...appData.vehicle.fuelLogs].sort((a, b) => b.odo - a.odo)[0];
+          const eff = prev && odo > prev.odo ? ((odo - prev.odo) / liters).toFixed(1) : '';
+          appData.vehicle.fuelLogs.push({ id: uid(), date, odo, liters, cost, eff });
+          if (odo > Number(appData.vehicle.profile.odometer || 0)) appData.vehicle.profile.odometer = odo;
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-fuel') {
+          appData.vehicle.fuelLogs = appData.vehicle.fuelLogs.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+
+        // 주요 정보
+        if (act === 'set-vault-cat') { vaultCatFilter = el.dataset.cat; renderCurrentView(); return; }
+        if (act === 'add-vault-item') {
+          const schema = VAULT_SCHEMAS[vaultCatFilter] || [];
+          const data = {};
+          schema.forEach(f => { data[f.k] = document.getElementById('vault-in-' + f.k)?.value.trim() || ''; });
+          if (!data.f1) { showToast('첫 번째 항목을 입력하세요.'); return; }
+          appData.vault.unshift({ id: uid(), category: vaultCatFilter, data });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'toggle-vault-mask') { vaultUnmasked[el.dataset.id] = !vaultUnmasked[el.dataset.id]; renderCurrentView(); return; }
+        if (act === 'copy-vault-val') {
+          const item = appData.vault.find(x => x.id === el.dataset.id);
+          if (item) copyText(item.data?.[el.dataset.key] || '');
+          return;
+        }
+        if (act === 'delete-vault-item') {
+          appData.vault = appData.vault.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+
+        // 연락처
+        if (act === 'set-contact-group') { contactGroupFilter = el.dataset.group; renderCurrentView(); return; }
+        if (act === 'add-contact') {
+          const name = document.getElementById('ct-name')?.value.trim();
+          if (!name) { showToast('이름을 입력하세요.'); return; }
+          appData.contacts.unshift({
+            id: uid(), name,
+            group: document.getElementById('ct-group')?.value || '업무',
+            org: document.getElementById('ct-org')?.value.trim() || '',
+            phone: document.getElementById('ct-phone')?.value.trim() || '',
+            email: document.getElementById('ct-email')?.value.trim() || '',
+            role: document.getElementById('ct-role')?.value.trim() || '',
+            memo: document.getElementById('ct-memo')?.value.trim() || ''
+          });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-contact') {
+          appData.contacts = appData.contacts.filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+
+        // 고객상담관리 (CRM)
+        if (act === 'set-crm-filter') { crmTypeFilter = el.dataset.type; activeCrmId = null; renderCurrentView(); return; }
+        if (act === 'select-crm') { activeCrmId = el.dataset.id; renderCurrentView(); return; }
+        if (act === 'add-crm-item') {
+          const fields = CRM_SCHEMAS[crmFormType] || [];
+          const data = {};
+          fields.forEach(f => { data[f.k] = document.getElementById('crm-in-' + f.k)?.value.trim() || ''; });
+          if (!data.clientName) { showToast('고객/학생/의뢰인명을 입력하세요.'); return; }
+          const item = {
+            id: uid(), type: crmFormType,
+            status: document.getElementById('crm-in-status')?.value || '접수',
+            data,
+            summary: document.getElementById('crm-in-summary')?.value.trim() || '',
+            logs: [], createdAt: getTodayStr()
+          };
+          appData.consultations.unshift(item);
+          activeCrmId = item.id;
+          crmTypeFilter = '전체';
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'add-crm-log') {
+          const c = appData.consultations.find(x => x.id === el.dataset.id);
+          const text = document.getElementById('crm-log-in')?.value.trim();
+          if (!c || !text) return;
+          if (!Array.isArray(c.logs)) c.logs = [];
+          c.logs.unshift({ id: uid(), at: `${getTodayStr()} ${getNowTimeStr()}`, text });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'send-crm-daily') {
+          const c = appData.consultations.find(x => x.id === el.dataset.id);
+          const targetDate = document.getElementById('crm-send-date')?.value || getTodayStr();
+          if (!c) return;
+          ensureDaily(targetDate).tasks.push({ id: uid(), prio: 'A', title: `[${c.type}] ${c.data?.clientName || '고객'} 후속 상담`, status: 'todo' });
+          saveData();
+          showToast(`${targetDate} 일일 A등급 업무로 등록되었습니다.`);
+          return;
+        }
+        if (act === 'delete-crm') {
+          appData.consultations = appData.consultations.filter(x => x.id !== el.dataset.id);
+          activeCrmId = null;
+          saveData(); renderCurrentView(); return;
+        }
+      }
+
+      function handleActionInput(e) {
+        const el = e.target;
+        if (el.tagName === 'TEXTAREA') autoResizeTextarea(el);
+        const act = el.dataset.action;
+
+        if (el.id === 'note-search-in') { noteSearchQuery = el.value; renderCurrentView(); return; }
+        if (el.id === 'contact-search-in') { contactSearchQuery = el.value; renderCurrentView(); return; }
+
+        if (!act) return;
+        if (act === 'edit-task-title') {
+          const t = ensureDaily(currentDailyDate).tasks.find(x => x.id === el.dataset.id);
+          if (t) { t.title = el.value; saveData(); }
+        } else if (act === 'edit-timeblock') {
+          ensureDaily(currentDailyDate).timeblocks[el.dataset.hour] = el.value;
+          saveData();
+        } else if (act === 'edit-daily-log') {
+          ensureDaily(currentDailyDate).logs[currentLogTab] = el.value;
+          saveData();
+        } else if (act === 'edit-linked-monthly' || act === 'edit-monthly-cell') {
+          setMonthlyMemo(el.dataset.date, el.value);
+        } else if (act === 'edit-monthly-goal') {
+          const mk = el.dataset.mk;
+          if (!appData.monthly[mk]) appData.monthly[mk] = { goal: '', memos: {} };
+          appData.monthly[mk].goal = el.value;
+          saveData();
+        } else if (act === 'edit-weekly-review') {
+          ensureWeek(el.dataset.mon).review = el.value;
+          saveData();
+        } else if (act === 'edit-mission-stmt') {
+          appData.mission.statement = el.value; saveData();
+        } else if (act === 'edit-val-title') {
+          const v = appData.mission.values.find(x => x.id === el.dataset.id);
+          if (v) { v.title = el.value; saveData(); }
+        } else if (act === 'edit-val-desc') {
+          const v = appData.mission.values.find(x => x.id === el.dataset.id);
+          if (v) { v.desc = el.value; saveData(); }
+        } else if (act === 'edit-note-title') {
+          const n = appData.notes.find(x => x.id === el.dataset.id);
+          if (n) { n.title = el.value; n.updatedAt = getTodayStr(); saveData(); }
+        } else if (act === 'edit-note-tags') {
+          const n = appData.notes.find(x => x.id === el.dataset.id);
+          if (n) { n.tags = el.value; saveData(); }
+        } else if (act === 'edit-note-body') {
+          const n = appData.notes.find(x => x.id === el.dataset.id);
+          if (n) { n.body = el.value; n.updatedAt = getTodayStr(); saveData(); }
+        } else if (act === 'edit-veh-profile') {
+          appData.vehicle.profile[el.dataset.field] = el.dataset.field === 'odometer' ? Number(el.value || 0) : el.value;
+          saveData();
+        } else if (act === 'edit-crm-summary') {
+          const c = appData.consultations.find(x => x.id === el.dataset.id);
+          if (c) { c.summary = el.value; saveData(); }
+        }
+      }
+
+      function handleActionChange(e) {
+        const el = e.target;
+        if (el.id === 'daily-date-picker' && el.value) { currentDailyDate = el.value; renderCurrentView(); return; }
+        if (el.id === 'fin-month-filter' && el.value) { financeMonthFilter = el.value; renderCurrentView(); return; }
+        if (el.id === 'crm-form-type-sel') { crmFormType = el.value; renderCurrentView(); return; }
+
+        const act = el.dataset.action;
+        if (act === 'assign-task-time' && el.value) {
+          const d = ensureDaily(currentDailyDate);
+          const t = d.tasks.find(x => x.id === el.dataset.id);
+          if (t) {
+            const prev = d.timeblocks[el.value] || '';
+            d.timeblocks[el.value] = prev ? `${prev} / ${t.title}` : t.title;
+            saveData(); renderCurrentView();
+            showToast(`${el.value}:00 시간표에 배정되었습니다.`);
+          }
+        } else if (act === 'send-rock-day' && el.value) {
+          const wk = ensureWeek(getMondayOf(currentWeekAnchor));
+          const r = wk.rocks.find(x => x.id === el.dataset.id);
+          if (r) {
+            ensureDaily(el.value).tasks.push({ id: uid(), prio: 'A', title: `[${r.role}] ${r.goal}`, status: 'todo' });
+            saveData(); renderCurrentView();
+            showToast(`${el.value} 일일 A등급 업무로 전송되었습니다.`);
+          }
+        } else if (act === 'change-crm-status') {
+          const c = appData.consultations.find(x => x.id === el.dataset.id);
+          if (c) { c.status = el.value; saveData(); renderCurrentView(); }
+        }
+      }
+
+      function handleActionKeydown(e) {
+        if (e.key !== 'Enter') return;
+        const el = e.target;
+        if (el.id === 'daily-quick-task') { e.preventDefault(); addDailyTaskFromBar(); }
+        else if (el.id === 'daily-quick-log') { e.preventDefault(); appendQuickLog(); }
+        else if (el.dataset.action === 'add-weekly-inline-task') {
+          e.preventDefault();
+          const title = el.value.trim();
+          if (!title) return;
+          ensureDaily(el.dataset.date).tasks.push({ id: uid(), prio: 'A', title, status: 'todo' });
+          el.value = '';
+          saveData(); renderCurrentView();
+        } else if (el.id === 'crm-log-in' && activeCrmId) {
+          e.preventDefault();
+          const c = appData.consultations.find(x => x.id === activeCrmId);
+          const text = el.value.trim();
+          if (!c || !text) return;
+          if (!Array.isArray(c.logs)) c.logs = [];
+          c.logs.unshift({ id: uid(), at: `${getTodayStr()} ${getNowTimeStr()}`, text });
+          saveData(); renderCurrentView();
+        }
+      }
+
+      function addDailyTaskFromBar() {
+        const inp = document.getElementById('daily-quick-task');
+        const hr = document.getElementById('daily-quick-hour')?.value || '';
+        const title = inp?.value.trim();
+        if (!title) return;
+        const day = ensureDaily(currentDailyDate);
+        day.tasks.push({ id: uid(), prio: currentQuickPrio, title, status: 'todo' });
+        if (hr) {
+          const prev = day.timeblocks[hr] || '';
+          day.timeblocks[hr] = prev ? `${prev} / ${title}` : title;
+        }
+        saveData(); renderCurrentView();
+      }
+
+      function appendQuickLog() {
+        const inp = document.getElementById('daily-quick-log');
+        const text = inp?.value.trim();
+        if (!text || currentLogTab === 'ALL') return;
+        const day = ensureDaily(currentDailyDate);
+        const line = `[${getNowTimeStr()}] ${text}`;
+        day.logs[currentLogTab] = day.logs[currentLogTab] ? `${day.logs[currentLogTab]}\n${line}` : line;
+        saveData(); renderCurrentView();
+      }
+
+      /* =======================================================================
+         18. 안전한 동적 PWA 아이콘 & 매니페스트 초기화
+      ======================================================================= */
+      function generateIconDataUrl(size) {
+        try {
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(0, 0, size, size);
+          ctx.strokeStyle = '#D97706';
+          ctx.lineWidth = Math.max(4, size * 0.03);
+          ctx.strokeRect(size * 0.1, size * 0.1, size * 0.8, size * 0.8);
+          ctx.fillStyle = '#F8FAFC';
+          ctx.font = `800 ${Math.round(size * 0.42)}px -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('F', size * 0.5, size * 0.46);
+          ctx.fillStyle = '#F59E0B';
+          ctx.font = `700 ${Math.round(size * 0.09)}px -apple-system, sans-serif`;
+          ctx.fillText('PLANNER v8', size * 0.5, size * 0.76);
+          return c.toDataURL('image/png');
+        } catch (e) { return ''; }
+      }
+
+      function initDynamicPWA() {
+        try {
+          const icon180 = generateIconDataUrl(180);
+          const icon512 = generateIconDataUrl(512);
+          if (icon180) document.getElementById('dynamic-apple-icon').href = icon180;
+          const manifest = {
+            name: '프랭클린 플래너 v8', short_name: '프랭클린',
+            start_url: './franklin_planner.html', display: 'standalone',
+            background_color: '#F5F3EE', theme_color: '#111827',
+            icons: icon512 ? [{ src: icon512, sizes: '512x512', type: 'image/png' }] : []
+          };
+          const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+          document.getElementById('dynamic-manifest').href = blobUrl;
+        } catch (e) {}
+      }
+
+      /* =======================================================================
+         19. 즉시 초기화 (샌드박스 iframe 및 iPad Safari 100% 보장)
+      ======================================================================= */
+      let initialized = false;
+      function init() {
+        if (initialized) return;
+        initialized = true;
+        try {
+          loadData();
+          if (typeof applySettings === 'function') applySettings();
+          bindGlobalEvents();
+          updateSidebarBadge();
+          renderCurrentView();
+          initDynamicPWA();
+        } catch (err) {
+          console.error('초기화 오류:', err);
+          showToast('초기화 중 오류가 발생했습니다.');
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
