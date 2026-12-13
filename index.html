@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="프랭클린 플래너" />
   <meta name="theme-color" content="#111827" />
-  <title>프랭클린 플래너 v8.1 — iPad Pro & Graphic Edition</title>
+  <title>프랭클린 플래너 v8.4 — iPad Pro & Graphic Edition</title>
   <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <style>
     /* =========================================================================
@@ -147,13 +147,13 @@
     }
     .sb-nav::-webkit-scrollbar { display: none; }
     .sb-group-label {
-      font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em;
-      color: var(--sidebar-group); padding: 6px 8px 2px; text-transform: uppercase;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--sidebar-group); padding: 7px 9px 2px; text-transform: uppercase;
     }
     .sb-item {
       display: flex; align-items: center; justify-content: space-between;
-      width: 100%; height: 34px; padding: 0 9px; border-radius: 8px;
-      color: var(--sidebar-text); font-size: 13px; font-weight: 600;
+      width: 100%; height: 37px; padding: 0 10px; border-radius: 8px;
+      color: var(--sidebar-text); font-size: 14.5px; font-weight: 600;
       text-align: left;
     }
     .sb-item:hover { background: var(--sidebar-hover); }
@@ -162,14 +162,14 @@
       background: var(--sidebar-active); color: #FFFFFF;
       box-shadow: inset 3px 0 0 #F59E0B;
     }
-    .sb-item-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .sb-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .sb-gfx-icon {
-      width: 20px; height: 20px; flex-shrink: 0;
+      width: 21px; height: 21px; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center;
       transition: transform 0.15s ease;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
     }
-    .sb-gfx-icon svg { width: 20px; height: 20px; display: block; }
+    .sb-gfx-icon svg { width: 21px; height: 21px; display: block; }
     .sb-badge {
       background: var(--burgundy); color: #FFFFFF;
       font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 99px;
@@ -380,16 +380,24 @@
        5. 주간·월간·연간 달력 스타일
     ========================================================================= */
     .cal-grid-7 {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
     }
     .cal-dow-header {
       text-align: center; font-size: 12.5px; font-weight: 800; padding: 6px 4px;
       background: #FFFFFF; border: 1px solid var(--border-warm); border-radius: 7px;
+      min-width: 0;
     }
     .cal-cell {
-      min-height: 118px; padding: 7px 8px; border-radius: var(--radius-md);
+      min-width: 0;
+      min-height: 128px; padding: 7px 8px; border-radius: var(--radius-md);
       background: #FFFFFF; border: 1px solid var(--border-warm);
       display: flex; flex-direction: column; gap: 4px;
+      overflow: hidden;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
     .cal-cell.today { border: 2px solid var(--gold-bright) !important; box-shadow: inset 0 0 0 1px var(--gold-bright); }
     .cal-cell.other-month { opacity: 0.32; background: var(--bg-subtle); }
@@ -400,15 +408,18 @@
     }
     .cal-day-num:hover { background: rgba(15,23,42,0.08); text-decoration: underline; }
 
-    /* 월간 달력 내부 완전 투명 입력창 */
+    /* 월간 달력 내부 완전 투명 입력창 (일정 전용) */
     .cal-note-area {
-      width: 100%; min-height: 48px; padding: 2px 0; font-size: 12.5px; line-height: 1.45;
-      color: var(--ink); font-weight: 500;
+      width: 100%; min-width: 0; min-height: 36px; padding: 2px 0; font-size: 12px; line-height: 1.4;
+      color: var(--gold); font-weight: 700;
       background: transparent !important;
       border: none !important;
       box-shadow: none !important;
       border-radius: 0 !important;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
+    .cal-note-area::placeholder { color: rgba(180, 83, 9, 0.45); font-weight: 500; }
     .cal-note-area:focus {
       background: transparent !important;
       border: none !important;
@@ -416,9 +427,13 @@
       outline: none !important;
     }
 
-    /* 주간 7일 보드 내부 직접 입력 */
+    /* 달력 내 일정 / 업무 구분 영역 */
+    .cal-sec-sched { background: rgba(180, 83, 9, 0.12); color: var(--gold); }
+    .cal-sec-task { background: rgba(136, 19, 55, 0.1); color: var(--burgundy); }
+
+    /* 주간·월간 보드 내부 직접 업무 입력 */
     .weekly-inline-input {
-      width: 100%; min-height: 28px; padding: 3px 4px; font-size: 12px;
+      width: 100%; min-width: 0; min-height: 24px; padding: 2px 2px; font-size: 11.5px;
       background: transparent; border: none; border-bottom: 1px dashed var(--border-strong);
       border-radius: 0; box-shadow: none; margin-top: auto;
     }
@@ -426,49 +441,107 @@
       background: transparent; border-bottom: 1.5px solid var(--burgundy); box-shadow: none;
     }
     .weekly-task-row {
-      display: flex; align-items: flex-start; gap: 5px; font-size: 12px; line-height: 1.4;
+      display: flex; align-items: flex-start; gap: 4px; font-size: 11.5px; line-height: 1.38;
+      min-width: 0;
+    }
+    .weekly-task-row > span {
+      min-width: 0; word-break: break-word; overflow-wrap: anywhere;
     }
     .weekly-chk {
-      width: 17px; height: 17px; border-radius: 4px; font-size: 10px; font-weight: 800;
+      width: 16px; height: 16px; border-radius: 4px; font-size: 10px; font-weight: 800;
       border: 1px solid var(--border-strong); background: rgba(255,255,255,0.75);
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
     }
     .weekly-chk.done { background: var(--success-bg); color: var(--success); border-color: #86EFAC; }
 
-    /* 연간 12개월 미니 달력 */
-    .year-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    /* 전화·문자 바로가기 링크 버튼 */
+    .comm-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 700;
+      text-decoration: none; white-space: nowrap;
+    }
+    .comm-call { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+    .comm-call:hover { background: #BBF7D0; }
+    .comm-sms { background: #DBEAFE; color: #1D4ED8; border: 1px solid #93C5FD; }
+    .comm-sms:hover { background: #BFDBFE; }
+
+    /* 연간 달력 12개월 미니 그리드 */
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
     .mini-month {
-      background: #FFFFFF; border: 1px solid var(--border-warm); border-radius: var(--radius-md);
-      padding: 10px; box-shadow: var(--shadow-card);
+      background: #FFFFFF;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
     }
     .mini-month-head {
-      font-size: 14px; font-weight: 800; margin-bottom: 6px; padding-bottom: 4px;
-      border-bottom: 1px solid #ECEAE4; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #ECE9E2;
+      cursor: pointer;
     }
     .mini-month-head:hover { color: var(--burgundy); }
-    .mini-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
-    .mini-dow { font-size: 10.5px; font-weight: 800; padding: 2px 0; color: var(--ink-muted); }
+    .mini-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px;
+      text-align: center;
+    }
+    .mini-dow {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      padding: 2px 0;
+    }
     .mini-day {
-      font-size: 11.5px; padding: 3px 0; border-radius: 5px; cursor: pointer;
-      position: relative; font-variant-numeric: tabular-nums; font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 0;
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      font-variant-numeric: tabular-nums;
     }
-    .mini-day:hover { background: var(--bg-subtle); }
-    .mini-day.is-today { background: var(--gold); color: #FFFFFF !important; font-weight: 800; }
+    .mini-day:hover { background: rgba(15, 23, 42, 0.08); }
+    .mini-day.is-today {
+      background: var(--gold-soft);
+      outline: 1.5px solid var(--gold-bright);
+      font-weight: 800;
+    }
     .mini-day.has-data::after {
-      content: ""; position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%);
-      width: 4px; height: 4px; border-radius: 50%; background: var(--burgundy);
+      content: "";
+      display: block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--burgundy);
+      margin: 1px auto 0;
     }
-    .mini-day.is-today.has-data::after { background: #FFFFFF; }
 
-    /* =========================================================================
-       6. 주요 정보 관리 (Executive Vault) & CRM & 재무 & 차량 & 노트
-    ========================================================================= */
+    /* 주요 정보 금고 배너 & 카드 */
     .vault-banner {
-      background: linear-gradient(135deg, #111827 0%, #1E293B 100%);
-      color: #F8FAFC; border-radius: var(--radius-md); padding: 14px 18px;
-      border: 1px solid #334155; display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+      background: var(--navy);
+      color: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 4px;
     }
     .vault-card {
       background: #FFFFFF; border: 1px solid var(--border-warm); border-top: 3px solid var(--navy);
@@ -534,7 +607,30 @@
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media screen and (max-width: 1024px) {
-      .year-grid { grid-template-columns: repeat(3, 1fr); }
+      .year-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media screen and (max-width: 860px) {
+      .mobile-menu-btn { display: inline-flex; }
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0;
+        transform: translateX(-105%); transition: transform 0.22s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .grid-2, .grid-3, .grid-4, .daily-linked-banner { grid-template-columns: 1fr; }
+      .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      /* 아이패드 세로 모드(768px~834px)에서도 7열 달력 형태 유지 */
+      .cal-grid-7 {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .cal-cell {
+        min-height: 104px;
+        padding: 5px;
+      }
+    }
+    @media screen and (max-width: 560px) {
+      .cal-grid-7 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media screen and (max-width: 860px) {
       .mobile-menu-btn { display: inline-flex; }
@@ -1065,13 +1161,17 @@
         return (Number(n) || 0).toLocaleString('ko-KR') + '원';
       }
 
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      function sanitizeTel(phone) {
+        return String(phone || '').replace(/[^0-9+*#]/g, '');
+      }
+
+      function renderCommLinks(phone) {
+        const clean = sanitizeTel(phone);
+        if (!clean) return '';
+        return `
+          <a href="tel:${clean}" class="comm-btn comm-call no-print" title="바로 전화 걸기">📞 전화</a>
+          <a href="sms:${clean}" class="comm-btn comm-sms no-print" title="바로 문자 보내기">💬 문자</a>
+        `;
       }
 
       function copyText(text) {
@@ -1243,6 +1343,7 @@
       let contactSearchQuery = '';
       let crmTypeFilter = '전체';
       let activeCrmId = null;
+      let calDisplayMode = 'all'; // 'all' | 'schedule' | 'task'
 
       const LOG_CATS = ['실행결과', '상담내용', '확인내용', '업무결과', '기타결과물', '메모', '기억할 일', '일기'];
 
@@ -1515,6 +1616,8 @@
         const wk = ensureWeek(mon);
         const days = Array.from({ length: 7 }, (_, i) => offsetDate(mon, i));
         const dayOpts = days.map(d => `<option value="${d}">${d.slice(5)} (${DOW_KR[getDowIdx(d)]})</option>`).join('');
+        const showSched = calDisplayMode === 'all' || calDisplayMode === 'schedule';
+        const showTask = calDisplayMode === 'all' || calDisplayMode === 'task';
 
         root.innerHTML = `
           <div class="view-header">
@@ -1524,6 +1627,11 @@
               <span class="badge badge-muted num">${mon} ~ ${sun}</span>
             </div>
             <div class="row no-print">
+              <div class="tabs" style="margin-right:4px;">
+                <button class="tab-btn ${calDisplayMode === 'all' ? 'active' : ''}" data-action="set-cal-mode" data-mode="all">전체</button>
+                <button class="tab-btn ${calDisplayMode === 'schedule' ? 'active' : ''}" data-action="set-cal-mode" data-mode="schedule">일정만</button>
+                <button class="tab-btn ${calDisplayMode === 'task' ? 'active' : ''}" data-action="set-cal-mode" data-mode="task">업무만</button>
+              </div>
               <button class="btn btn-outline btn-sm" data-action="week-offset" data-delta="-7">이전 주</button>
               <button class="btn btn-outline btn-sm" data-action="week-today">이번 주</button>
               <button class="btn btn-outline btn-sm" data-action="week-offset" data-delta="7">다음 주</button>
@@ -1565,7 +1673,7 @@
               <div class="card">
                 <div class="card-header">
                   <div class="card-title">주간 7일 연동 보드 (월~일)</div>
-                  <span class="card-sub">날짜를 클릭하면 일일 페이지로 이동합니다</span>
+                  <span class="card-sub">상단 선택창으로 전체·일정만·업무만 전환 · 날짜 클릭 시 일일 이동</span>
                 </div>
                 <div class="cal-grid-7">
                   ${days.map(d => {
@@ -1582,21 +1690,25 @@
                           <span class="cal-day-num ${txtCls}" style="font-size:13px;" data-action="goto-daily-date" data-date="${d}" title="일일 페이지로 이동">${d.slice(5)} (${DOW_KR[dowIdx]})</span>
                           ${tasks.length ? `<span class="badge badge-muted num">${done}/${tasks.length}</span>` : ''}
                         </div>
-                        ${mMemo ? `<div class="full-text" style="font-size:11.5px; color:var(--gold); font-weight:700; padding:3px 5px; border-radius:5px; background:rgba(180,83,9,0.12);">★ ${esc(mMemo)}</div>` : ''}
-                        ${gActions.map(item => `
-                          <div class="weekly-task-row">
-                            <button class="weekly-chk ${item.action.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${item.goalId}" data-action-id="${item.action.id}">${item.action.done ? '●' : ''}</button>
-                            <span class="full-text ${item.action.done ? 'task-done-text' : ''}" style="color:var(--burgundy); font-weight:600;">[목표] ${esc(item.action.text)}</span>
-                          </div>`).join('')}
-                        <div class="stack-sm" style="gap:3px; flex:1;">
-                          ${tasks.map(t => `
-                            <div class="weekly-task-row">
-                              <button class="weekly-chk ${t.status === 'done' ? 'done' : ''}" data-action="toggle-weekly-task" data-date="${d}" data-id="${t.id}">${t.status === 'done' ? '●' : ''}</button>
-                              <span class="full-text ${t.status === 'done' ? 'task-done-text' : ''}" style="flex:1;">${esc(t.title)}</span>
-                              <button class="no-print" style="color:var(--ink-light); font-size:11px;" data-action="delete-weekly-task" data-date="${d}" data-id="${t.id}">✕</button>
-                            </div>`).join('')}
-                        </div>
-                        <input type="text" class="weekly-inline-input no-print" data-action="add-weekly-inline-task" data-date="${d}" placeholder="+ 일정 입력 후 Enter" />
+                        ${showSched ? `
+                          <div>
+                            <textarea class="cal-note-area" data-action="edit-monthly-cell" data-date="${d}" placeholder="">${esc(mMemo)}</textarea>
+                          </div>` : ''}
+                        ${showTask ? `
+                          <div style="${showSched ? 'border-top:1px dashed rgba(15,23,42,0.12); padding-top:4px;' : ''} display:flex; flex-direction:column; gap:3px; flex:1;">
+                            ${gActions.map(item => `
+                              <div class="weekly-task-row">
+                                <button class="weekly-chk ${item.action.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${item.goalId}" data-action-id="${item.action.id}">${item.action.done ? '●' : ''}</button>
+                                <span class="full-text ${item.action.done ? 'task-done-text' : ''}" style="color:var(--burgundy); font-weight:600;">[목표] ${esc(item.action.text)}</span>
+                              </div>`).join('')}
+                            ${tasks.map(t => `
+                              <div class="weekly-task-row">
+                                <button class="weekly-chk ${t.status === 'done' ? 'done' : ''}" data-action="toggle-weekly-task" data-date="${d}" data-id="${t.id}">${t.status === 'done' ? '●' : ''}</button>
+                                <span class="full-text ${t.status === 'done' ? 'task-done-text' : ''}" style="flex:1;">${esc(t.title)}</span>
+                                <button class="no-print" style="color:var(--ink-light); font-size:11px; flex-shrink:0;" data-action="delete-weekly-task" data-date="${d}" data-id="${t.id}">✕</button>
+                              </div>`).join('')}
+                            <input type="text" class="weekly-inline-input no-print" data-action="add-weekly-inline-task" data-date="${d}" placeholder="" />
+                          </div>` : ''}
                       </div>`;
                   }).join('')}
                 </div>
@@ -1614,6 +1726,8 @@
         const firstDow = new Date(currentMonthYear, currentMonthNum - 1, 1).getDay();
         const lastDate = new Date(currentMonthYear, currentMonthNum, 0).getDate();
         const today = getTodayStr();
+        const showSched = calDisplayMode === 'all' || calDisplayMode === 'schedule';
+        const showTask = calDisplayMode === 'all' || calDisplayMode === 'task';
 
         let cellsHtml = '';
         for (let i = 0; i < firstDow; i++) cellsHtml += `<div class="cal-cell other-month"></div>`;
@@ -1629,13 +1743,29 @@
 
           cellsHtml += `
             <div class="cal-cell ${wkCls} ${ds === today ? 'today' : ''}">
-              <div class="row" style="justify-content:space-between;">
+              <div class="row" style="justify-content:space-between; flex-wrap:nowrap;">
                 <span class="cal-day-num ${txtCls}" data-action="goto-daily-date" data-date="${ds}" title="일일 페이지로 이동">${d}</span>
                 ${tasks.length ? `<span class="badge badge-burgundy num">${done}/${tasks.length}</span>` : ''}
               </div>
-              <textarea class="cal-note-area" data-action="edit-monthly-cell" data-date="${ds}">${esc(memo)}</textarea>
-              ${gActions.length ? `<div class="stack-sm" style="gap:2px;">${gActions.map(item => `<div class="full-text ${item.action.done ? 'task-done-text' : ''}" style="font-size:11px; color:var(--burgundy); font-weight:700;">◆ ${esc(item.action.text)}</div>`).join('')}</div>` : ''}
-              ${tasks.length ? `<div style="margin-top:auto; padding-top:3px; border-top:1px dashed rgba(15,23,42,0.1);">${tasks.slice(0, 2).map(t => `<div style="font-size:11px; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" class="${t.status === 'done' ? 'task-done-text' : ''}">• ${esc(t.title)}</div>`).join('')}${tasks.length > 2 ? `<div style="font-size:10.5px; color:var(--ink-light);">+${tasks.length - 2}건</div>` : ''}</div>` : ''}
+              ${showSched ? `
+                <div>
+                  <textarea class="cal-note-area" data-action="edit-monthly-cell" data-date="${ds}" placeholder="">${esc(memo)}</textarea>
+                </div>` : ''}
+              ${showTask ? `
+                <div style="${showSched ? 'margin-top:auto; padding-top:4px; border-top:1px dashed rgba(15,23,42,0.12);' : ''} display:flex; flex-direction:column; gap:3px; flex:1;">
+                  ${gActions.map(item => `
+                    <div class="weekly-task-row">
+                      <button class="weekly-chk ${item.action.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${item.goalId}" data-action-id="${item.action.id}">${item.action.done ? '●' : ''}</button>
+                      <span class="full-text ${item.action.done ? 'task-done-text' : ''}" style="color:var(--burgundy); font-weight:700;">◆ ${esc(item.action.text)}</span>
+                    </div>`).join('')}
+                  ${tasks.map(t => `
+                    <div class="weekly-task-row">
+                      <button class="weekly-chk ${t.status === 'done' ? 'done' : ''}" data-action="toggle-weekly-task" data-date="${ds}" data-id="${t.id}">${t.status === 'done' ? '●' : ''}</button>
+                      <span class="full-text ${t.status === 'done' ? 'task-done-text' : ''}" style="flex:1;">${esc(t.title)}</span>
+                      <button class="no-print" style="color:var(--ink-light); font-size:10.5px; flex-shrink:0;" data-action="delete-weekly-task" data-date="${ds}" data-id="${t.id}">✕</button>
+                    </div>`).join('')}
+                  <input type="text" class="weekly-inline-input no-print" data-action="add-weekly-inline-task" data-date="${ds}" placeholder="" />
+                </div>` : ''}
             </div>`;
         }
 
@@ -1646,6 +1776,11 @@
               <span class="view-title">${currentMonthYear}년 ${currentMonthNum}월</span>
             </div>
             <div class="row no-print">
+              <div class="tabs" style="margin-right:4px;">
+                <button class="tab-btn ${calDisplayMode === 'all' ? 'active' : ''}" data-action="set-cal-mode" data-mode="all">전체</button>
+                <button class="tab-btn ${calDisplayMode === 'schedule' ? 'active' : ''}" data-action="set-cal-mode" data-mode="schedule">일정만</button>
+                <button class="tab-btn ${calDisplayMode === 'task' ? 'active' : ''}" data-action="set-cal-mode" data-mode="task">업무만</button>
+              </div>
               <button class="btn btn-outline btn-sm" data-action="month-offset" data-delta="-1">이전 달</button>
               <button class="btn btn-outline btn-sm" data-action="month-today">이번 달</button>
               <button class="btn btn-outline btn-sm" data-action="month-offset" data-delta="1">다음 달</button>
@@ -2325,7 +2460,12 @@
                     </div>
                     <div class="stack-sm" style="font-size:13px;">
                       ${c.org ? `<div><strong>소속:</strong> ${esc(c.org)}</div>` : ''}
-                      ${c.phone ? `<div class="num"><strong>전화:</strong> ${esc(c.phone)} <button class="btn btn-ghost btn-xs no-print" data-action="copy-text" data-val="${esc(c.phone)}">복사</button></div>` : ''}
+                      ${c.phone ? `
+                        <div class="row" style="gap:5px; align-items:center;">
+                          <span class="num"><strong>전화:</strong> ${esc(c.phone)}</span>
+                          ${renderCommLinks(c.phone)}
+                          <button class="btn btn-ghost btn-xs no-print" data-action="copy-text" data-val="${esc(c.phone)}">복사</button>
+                        </div>` : ''}
                       ${c.email ? `<div><strong>메일:</strong> ${esc(c.email)}</div>` : ''}
                       ${c.memo ? `<div class="card-sub full-text">${esc(c.memo)}</div>` : ''}
                     </div>
@@ -2426,10 +2566,13 @@
                 <div class="card stack">
                   ${sel ? `
                     <div class="row" style="justify-content:space-between; border-bottom:1px solid #ECEAE4; padding-bottom:10px;">
-                      <div>
+                      <div class="row" style="gap:6px;">
                         <span class="badge badge-burgundy">${esc(sel.type)}</span>
-                        <strong style="font-size:17px; margin-left:6px;">${esc(sel.data?.clientName || '고객')}</strong>
-                        <span class="card-sub num" style="margin-left:8px;">${esc(sel.data?.phone || '')}</span>
+                        <strong style="font-size:17px;">${esc(sel.data?.clientName || '고객')}</strong>
+                        ${sel.data?.phone ? `
+                          <span class="card-sub num">${esc(sel.data.phone)}</span>
+                          ${renderCommLinks(sel.data.phone)}
+                        ` : ''}
                       </div>
                       <div class="row no-print">
                         <select data-action="change-crm-status" data-id="${sel.id}" style="font-size:12px; padding:4px 6px;">
@@ -2657,6 +2800,7 @@
           document.getElementById('sidebar-backdrop').classList.toggle('open');
           return;
         }
+        if (act === 'set-cal-mode') { calDisplayMode = el.dataset.mode; renderCurrentView(); return; }
         if (act === 'copy-text') { copyText(el.dataset.val); return; }
         if (act === 'goto-daily-date') { currentDailyDate = el.dataset.date; switchView('daily'); return; }
         if (act === 'goto-monthly-of-daily') {
