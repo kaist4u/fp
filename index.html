@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="프랭클린 플래너" />
   <meta name="theme-color" content="#111827" />
-  <title>프랭클린 플래너 v8.5 — iPad Pro & Graphic Edition</title>
+  <title>프랭클린 플래너 v9.0 — iPad Pro & Business Edition</title>
   <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <style>
     /* =========================================================================
@@ -147,13 +147,13 @@
     }
     .sb-nav::-webkit-scrollbar { display: none; }
     .sb-group-label {
-      font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
-      color: var(--sidebar-group); padding: 7px 9px 2px; text-transform: uppercase;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--sidebar-group); padding: 5px 9px 1px; text-transform: uppercase;
     }
     .sb-item {
       display: flex; align-items: center; justify-content: space-between;
-      width: 100%; height: 37px; padding: 0 10px; border-radius: 8px;
-      color: var(--sidebar-text); font-size: 14.5px; font-weight: 600;
+      width: 100%; height: 33px; padding: 0 9px; border-radius: 7px;
+      color: var(--sidebar-text); font-size: 13.8px; font-weight: 600;
       text-align: left;
     }
     .sb-item:hover { background: var(--sidebar-hover); }
@@ -162,14 +162,14 @@
       background: var(--sidebar-active); color: #FFFFFF;
       box-shadow: inset 3px 0 0 #F59E0B;
     }
-    .sb-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .sb-item-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .sb-gfx-icon {
-      width: 21px; height: 21px; flex-shrink: 0;
+      width: 19px; height: 19px; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center;
       transition: transform 0.15s ease;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
     }
-    .sb-gfx-icon svg { width: 21px; height: 21px; display: block; }
+    .sb-gfx-icon svg { width: 19px; height: 19px; display: block; }
     .sb-badge {
       background: var(--burgundy); color: #FFFFFF;
       font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 99px;
@@ -329,12 +329,56 @@
     .linked-box.goal-box { border-left-color: var(--burgundy); }
 
     .prio-pill {
-      width: 26px; height: 26px; border-radius: 6px; font-size: 12px; font-weight: 800;
+      width: 28px; height: 26px; border-radius: 6px; font-size: 12px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .prio-A { background: var(--burgundy); color: #FFFFFF; }
     .prio-B { background: var(--gold); color: #FFFFFF; }
-    .prio-C { background: #475569; color: #FFFFFF; }
+    .prio-C { background: #0369A1; color: #FFFFFF; }
+    .prio-D { background: #64748B; color: #FFFFFF; }
+
+    /* 중요도 + 순서 결합 배지 (A1, B1, C1, D1) */
+    .prio-combo {
+      display: inline-flex; align-items: center; border-radius: 6px; overflow: hidden;
+      flex-shrink: 0; height: 24px; font-weight: 800;
+    }
+    .prio-combo-letter {
+      width: 20px; height: 24px; font-size: 11.5px; font-weight: 800; color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .prio-combo-seq {
+      width: 24px; height: 24px; border: none !important; border-radius: 0 !important;
+      background: rgba(255, 255, 255, 0.22) !important; color: #FFFFFF !important;
+      font-size: 11.5px; font-weight: 800; text-align: center; padding: 0 2px;
+      font-variant-numeric: tabular-nums; box-shadow: none !important;
+    }
+    .prio-combo-seq::-webkit-inner-spin-button,
+    .prio-combo-seq::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* 목표 관리 카드 & 고객 관리 섹션 */
+    .goal-card {
+      background: #FFFFFF; border: 1px solid var(--border-warm);
+      border-top: 3.5px solid var(--burgundy); border-radius: var(--radius-md);
+      padding: 14px 16px; box-shadow: var(--shadow-card);
+    }
+    .goal-action-item {
+      display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+      background: var(--bg-subtle); border: 1px solid #ECEAE4; border-radius: 7px;
+      font-size: 13px;
+    }
+    .crm-sec-title {
+      font-size: 12px; font-weight: 800; color: var(--burgundy);
+      padding: 6px 0 4px; margin-top: 8px; border-bottom: 1px dashed var(--border-warm);
+      letter-spacing: 0.02em;
+    }
+    .crm-check-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+    }
+    .crm-check-item {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+      background: var(--bg-subtle); border: 1px solid #ECEAE4; border-radius: 6px;
+      font-size: 12px; cursor: pointer;
+    }
 
     .task-row {
       display: flex; align-items: flex-start; gap: 7px; padding: 7px 8px;
@@ -772,9 +816,23 @@
                   <path d="M8.5 14.8L11 17.3L16 12.3" stroke="#16A34A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
-              일일 계획·기록
+              일일 계획
             </span>
             <span id="sb-today-badge" class="sb-badge" style="display:none;">0</span>
+          </button>
+
+          <button class="sb-item" data-view="results">
+            <span class="sb-item-left">
+              <span class="sb-gfx-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3.5" y="3" width="17" height="18" rx="3" fill="#DCFCE7"/>
+                  <path d="M3.5 6C3.5 4.34 4.84 3 6.5 3H17.5C19.16 3 20.5 4.34 20.5 6V8H3.5V6Z" fill="#16A34A"/>
+                  <path d="M7.5 12.5L9.5 14.5L13.5 10.5" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line x1="7.5" y1="17.5" x2="16.5" y2="17.5" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+              실행 결과
+            </span>
           </button>
 
           <button class="sb-item" data-view="notes">
@@ -849,7 +907,21 @@
                   <path d="M12 3.8L14.5 9.1L20.3 9.8L16 13.7L17.1 19.4L12 16.5L6.9 19.4L8 13.7L3.7 9.8L9.5 9.1L12 3.8Z" fill="#FACC15" stroke="#FEF08A" stroke-width="0.7" stroke-linejoin="round"/>
                 </svg>
               </span>
-              사명·가치·목표·버킷
+              사명·가치
+            </span>
+          </button>
+
+          <button class="sb-item" data-view="goals">
+            <span class="sb-item-left">
+              <span class="sb-gfx-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9.2" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+                  <circle cx="12" cy="12" r="5.5" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.8"/>
+                  <circle cx="12" cy="12" r="2.2" fill="#B91C1C"/>
+                  <path d="M15.5 8.5L20 4M20 4H16.8M20 4V7.2" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              목표 관리
             </span>
           </button>
 
@@ -910,7 +982,7 @@
                   <path d="M8.8 17.5C8.8 15 10.7 13.4 13 13.4C15.3 13.4 17.2 15 17.2 17.5" fill="#DBEAFE"/>
                 </svg>
               </span>
-              연락처
+              소통 채널
             </span>
           </button>
 
@@ -924,7 +996,7 @@
                   <circle cx="15.5" cy="10.2" r="1.4" fill="#FBCFE8"/>
                 </svg>
               </span>
-              고객상담관리
+              고객 관리
             </span>
           </button>
         </nav>
@@ -952,7 +1024,7 @@
         <input type="file" id="import-file-input" accept=".json" style="display:none;" />
         <div class="sb-save-bar">
           <span><span class="save-dot"></span><span id="save-status-text">자동 저장됨</span></span>
-          <span>v8.5 Pro</span>
+          <span>v9.0 Pro</span>
         </div>
       </div>
     </aside>
@@ -1219,15 +1291,18 @@
             values: [
               { id: uid(), title: '신뢰와 정직', desc: '모든 약속과 업무에서 투명하고 성실하게 행동한다.' }
             ],
+            roles: [
+              { id: uid(), title: '전문가 / 사업가', desc: '고객에게 최선의 솔루션과 신뢰를 제공한다.' }
+            ],
             goals: [],
             buckets: []
           },
           notes: [
             {
               id: uid(),
-              title: '프랭클린 플래너 v8.5 시작 가이드',
+              title: '프랭클린 플래너 v9.0 시작 가이드',
               tags: '가이드',
-              body: '월간·주간·일일·목표실천·고객상담이 실시간으로 양방향 연동됩니다.\n달력에서 날짜 숫자를 누르면 해당 일일 페이지로 바로 이동합니다.',
+              body: '일일 계획·실행 결과·사명·목표 관리·고객 관리가 실시간으로 양방향 연동됩니다.\n달력에서 날짜 숫자를 누르면 해당 일일 계획 페이지로 바로 이동합니다.',
               sketches: [],
               updatedAt: today
             }
@@ -1262,6 +1337,7 @@
           mission: {
             statement: src.mission?.statement || '',
             values: Array.isArray(src.mission?.values) ? src.mission.values : def.mission.values,
+            roles: Array.isArray(src.mission?.roles) ? src.mission.roles : def.mission.roles,
             goals: Array.isArray(src.mission?.goals) ? src.mission.goals : [],
             buckets: Array.isArray(src.mission?.buckets) ? src.mission.buckets : []
           },
@@ -1326,16 +1402,59 @@
       let contactSearchQuery = '';
       let crmTypeFilter = '전체';
       let activeCrmId = null;
+      let crmFormOpen = false;
+      let goalCatFilter = '전체';
       let calDisplayMode = 'all';
 
       const LOG_CATS = ['실행결과', '상담내용', '확인내용', '업무결과', '기타결과물', '메모', '기억할 일', '일기'];
+      const PRIO_LIST = ['A', 'B', 'C', 'D'];
+      const PRIO_ORDER = { A: 1, B: 2, C: 3, D: 4 };
+
+      function getNextSeqForPrio(tasks, prio) {
+        const nums = (tasks || []).filter(t => t.prio === prio).map(t => Number(t.seq || 0));
+        return nums.length ? Math.max(...nums) + 1 : 1;
+      }
+
+      function normalizeTaskSeqs(tasks) {
+        const counters = { A: 0, B: 0, C: 0, D: 0 };
+        (tasks || []).forEach(t => {
+          if (!PRIO_ORDER[t.prio]) t.prio = 'A';
+          if (!t.seq || Number(t.seq) < 1) {
+            counters[t.prio] = Math.max(counters[t.prio] + 1, getNextSeqForPrio(tasks.filter(x => x.seq), t.prio));
+            t.seq = counters[t.prio];
+          } else {
+            t.seq = Number(t.seq);
+          }
+        });
+      }
+
+      function sortTasksByPrioAndSeq(tasks) {
+        normalizeTaskSeqs(tasks);
+        return [...tasks].sort((a, b) => {
+          const pd = (PRIO_ORDER[a.prio] || 9) - (PRIO_ORDER[b.prio] || 9);
+          if (pd !== 0) return pd;
+          return (Number(a.seq) || 999) - (Number(b.seq) || 999);
+        });
+      }
+
+      function calcDDayText(targetDate) {
+        if (!targetDate) return '';
+        const t1 = new Date(getTodayStr() + 'T00:00:00');
+        const t2 = new Date(targetDate + 'T00:00:00');
+        const diff = Math.round((t2 - t1) / 86400000);
+        if (diff === 0) return 'D-Day';
+        return diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
+      }
 
       function ensureDaily(dateStr) {
-        if (!appData.daily[dateStr]) appData.daily[dateStr] = { tasks: [], timeblocks: {}, logs: {} };
-        if (!Array.isArray(appData.daily[dateStr].tasks)) appData.daily[dateStr].tasks = [];
-        if (!appData.daily[dateStr].timeblocks) appData.daily[dateStr].timeblocks = {};
-        if (!appData.daily[dateStr].logs) appData.daily[dateStr].logs = {};
-        return appData.daily[dateStr];
+        if (!appData.daily[dateStr]) {
+          appData.daily[dateStr] = { tasks: [], timeblocks: {}, logs: {} };
+        }
+        const d = appData.daily[dateStr];
+        if (!Array.isArray(d.tasks)) d.tasks = [];
+        if (!d.timeblocks || typeof d.timeblocks !== 'object') d.timeblocks = {};
+        if (!d.logs || typeof d.logs !== 'object') d.logs = {};
+        return d;
       }
 
       function ensureWeek(monStr) {
@@ -1423,10 +1542,12 @@
         if (!root) return;
         switch (currentView) {
           case 'daily': renderDailyView(root); break;
+          case 'results': renderResultsView(root); break;
           case 'weekly': renderWeeklyView(root); break;
           case 'monthly': renderMonthlyView(root); break;
           case 'yearly': renderYearlyView(root); break;
           case 'mission': renderMissionView(root); break;
+          case 'goals': renderGoalsView(root); break;
           case 'notes': renderNotesView(root); break;
           case 'finance': renderFinanceView(root); break;
           case 'vehicle': renderVehicleView(root); break;
@@ -1439,109 +1560,80 @@
       }
 
       /* =======================================================================
-         5. [모듈 1] 일일 계획·기록 (2단 분할)
+         5. [모듈 1-A] 일일 계획 (중요도별 업무 A~D + 순서 / 시간대별 일정 2단 분할)
       ======================================================================= */
       function renderDailyView(root) {
         const day = ensureDaily(currentDailyDate);
         const dowIdx = getDowIdx(currentDailyDate);
         const dowCls = dowIdx === 0 ? 'sun-text' : dowIdx === 6 ? 'sat-text' : '';
-        const prioOrder = { A: 1, B: 2, C: 3 };
-        const sortedTasks = [...day.tasks].sort((a, b) => (prioOrder[a.prio] || 9) - (prioOrder[b.prio] || 9));
+        const sortedTasks = sortTasksByPrioAndSeq(day.tasks);
         const total = day.tasks.length;
         const done = day.tasks.filter(t => t.status === 'done').length;
         const pct = total ? Math.round((done / total) * 100) : 0;
         const mMemo = getMonthlyMemo(currentDailyDate);
         const gActions = getGoalActionsForDate(currentDailyDate);
         const curHour = currentDailyDate === getTodayStr() ? new Date().getHours() : -1;
+        const nextSeq = getNextSeqForPrio(day.tasks, currentQuickPrio);
 
         const statusSym = { todo: '○', done: '●', moved: '△', cancel: '✕' };
 
-        const leftCol = `
-          <div class="stack">
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">중요도별 업무 (A · B · C)</div>
-                <span class="badge badge-burgundy num">${done}/${total} 완료 (${pct}%)</span>
-              </div>
-              <div class="row no-print" style="margin-bottom:10px; flex-wrap:nowrap;">
-                <button class="prio-pill prio-${currentQuickPrio}" data-action="cycle-quick-prio" title="우선순위 변경">${currentQuickPrio}</button>
-                <input type="text" id="daily-quick-task" style="flex:1; min-width:0;" placeholder="업무 입력 후 Enter..." />
-                <select id="daily-quick-hour" style="width:82px; padding:6px 4px; font-size:12px;">
-                  <option value="">시간</option>
-                  ${Array.from({ length: 18 }, (_, i) => {
-                    const h = String(i + 6).padStart(2, '0');
-                    return `<option value="${h}">${h}:00</option>`;
-                  }).join('')}
-                </select>
-                <button class="btn btn-burgundy btn-sm" data-action="add-daily-task">추가</button>
-              </div>
-              <div class="stack-sm">
-                ${sortedTasks.length ? sortedTasks.map(t => `
-                  <div class="task-row">
-                    <button class="task-status-btn task-status-${t.status}" data-action="cycle-task-status" data-id="${t.id}" title="상태 변경">${statusSym[t.status] || '○'}</button>
-                    <button class="prio-pill prio-${t.prio}" style="width:22px;height:22px;font-size:11px;" data-action="cycle-task-prio" data-id="${t.id}" title="등급 변경">${t.prio}</button>
-                    <input type="text" class="task-input-inline ${t.status === 'done' || t.status === 'cancel' ? 'task-done-text' : ''}" data-action="edit-task-title" data-id="${t.id}" value="${esc(t.title)}" />
-                    <select class="no-print" style="width:52px; padding:2px; font-size:11px; border-color:transparent; background:transparent;" data-action="assign-task-time" data-id="${t.id}" title="시간표 배정">
-                      <option value="">🕒</option>
-                      ${Array.from({ length: 18 }, (_, i) => {
-                        const h = String(i + 6).padStart(2, '0');
-                        return `<option value="${h}">${h}시</option>`;
-                      }).join('')}
-                    </select>
-                    <button class="btn btn-ghost btn-xs no-print" data-action="delete-daily-task" data-id="${t.id}">✕</button>
-                  </div>`).join('') : `<div class="card-sub" style="padding:8px 2px;">등록된 업무가 없습니다.</div>`}
-              </div>
+        const taskCol = `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">중요도별 업무 (A · B · C · D)</div>
+              <span class="badge badge-burgundy num">${done}/${total} 완료 (${pct}%)</span>
             </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">시간대별 일정 (06:00 ~ 23:00)</div>
-                <span class="card-sub">타임블로킹</span>
-              </div>
-              <div>
+            <div class="row no-print" style="margin-bottom:10px; flex-wrap:nowrap; gap:5px;">
+              <button class="prio-pill prio-${currentQuickPrio}" data-action="cycle-quick-prio" title="중요도 변경 (A→B→C→D)">${currentQuickPrio}</button>
+              <input type="number" id="daily-quick-seq" min="1" max="99" style="width:46px; padding:6px 4px; text-align:center; font-weight:800; font-size:13px;" value="${nextSeq}" title="우선 순서 (예: 1, 2, 3)" />
+              <input type="text" id="daily-quick-task" style="flex:1; min-width:0;" placeholder="업무 입력 후 Enter... (예: ${currentQuickPrio}${nextSeq})" />
+              <select id="daily-quick-hour" style="width:76px; padding:6px 4px; font-size:12px;">
+                <option value="">시간</option>
                 ${Array.from({ length: 18 }, (_, i) => {
-                  const hNum = i + 6;
-                  const hKey = String(hNum).padStart(2, '0');
-                  return `
-                    <div class="tb-row ${hNum === curHour ? 'current-hour' : ''}">
-                      <span class="tb-hour">${hKey}:00</span>
-                      <input type="text" class="tb-input" data-action="edit-timeblock" data-hour="${hKey}" value="${esc(day.timeblocks[hKey] || '')}" placeholder="" />
-                    </div>`;
+                  const h = String(i + 6).padStart(2, '0');
+                  return `<option value="${h}">${h}:00</option>`;
                 }).join('')}
-              </div>
+              </select>
+              <button class="btn btn-burgundy btn-sm" data-action="add-daily-task">추가</button>
+            </div>
+            <div class="stack-sm">
+              ${sortedTasks.length ? sortedTasks.map(t => `
+                <div class="task-row">
+                  <button class="task-status-btn task-status-${t.status}" data-action="cycle-task-status" data-id="${t.id}" title="상태 변경">${statusSym[t.status] || '○'}</button>
+                  <div class="prio-combo prio-${t.prio}" title="글자 클릭: A~D 변경 / 숫자 입력: 순서 변경">
+                    <button class="prio-combo-letter" data-action="cycle-task-prio" data-id="${t.id}">${t.prio}</button>
+                    <input type="number" min="1" max="99" class="prio-combo-seq" data-action="edit-task-seq" data-id="${t.id}" value="${t.seq || 1}" />
+                  </div>
+                  <input type="text" class="task-input-inline ${t.status === 'done' || t.status === 'cancel' ? 'task-done-text' : ''}" data-action="edit-task-title" data-id="${t.id}" value="${esc(t.title)}" />
+                  <select class="no-print" style="width:52px; padding:2px; font-size:11px; border-color:transparent; background:transparent;" data-action="assign-task-time" data-id="${t.id}" title="시간표 배정">
+                    <option value="">🕒</option>
+                    ${Array.from({ length: 18 }, (_, i) => {
+                      const h = String(i + 6).padStart(2, '0');
+                      return `<option value="${h}">${h}시</option>`;
+                    }).join('')}
+                  </select>
+                  <button class="btn btn-ghost btn-xs no-print" data-action="delete-daily-task" data-id="${t.id}">✕</button>
+                </div>`).join('') : `<div class="card-sub" style="padding:8px 2px;">등록된 업무가 없습니다.</div>`}
             </div>
           </div>`;
 
-        const rightCol = `
+        const timeCol = `
           <div class="card">
             <div class="card-header">
-              <div class="card-title">당일 중요사항 기록</div>
-              <div class="tabs">
-                ${LOG_CATS.map(cat => {
-                  const has = Boolean((day.logs[cat] || '').trim());
-                  return `<button class="tab-btn ${currentLogTab === cat ? 'active' : ''}" data-action="set-log-tab" data-cat="${cat}">${cat}${has ? '<span class="tab-dot"></span>' : ''}</button>`;
-                }).join('')}
-                <button class="tab-btn ${currentLogTab === 'ALL' ? 'active' : ''}" data-action="set-log-tab" data-cat="ALL">전체 보기</button>
-              </div>
+              <div class="card-title">시간대별 일정 (06:00 ~ 23:00)</div>
+              <span class="card-sub">타임블로킹</span>
             </div>
-            ${currentLogTab === 'ALL' ? `
-              <div class="stack">
-                ${LOG_CATS.map(cat => {
-                  const val = (day.logs[cat] || '').trim();
-                  if (!val) return '';
-                  return `<div style="padding:10px; background:var(--bg-subtle); border-radius:8px; border-left:3px solid var(--navy);">
-                    <div style="font-size:12px; font-weight:800; color:var(--burgundy); margin-bottom:4px;">${cat}</div>
-                    <div class="full-text" style="font-size:13.5px;">${esc(val)}</div>
+            <div>
+              ${Array.from({ length: 18 }, (_, i) => {
+                const hNum = i + 6;
+                const hKey = String(hNum).padStart(2, '0');
+                return `
+                  <div class="tb-row ${hNum === curHour ? 'current-hour' : ''}">
+                    <span class="tb-hour">${hKey}:00</span>
+                    <input type="text" class="tb-input" data-action="edit-timeblock" data-hour="${hKey}" value="${esc(day.timeblocks[hKey] || '')}" placeholder="" />
                   </div>`;
-                }).join('') || `<div class="card-sub" style="padding:12px;">작성된 당일 기록이 없습니다.</div>`}
-              </div>
-            ` : `
-              <div class="row no-print" style="margin-bottom:10px; flex-wrap:nowrap;">
-                <input type="text" id="daily-quick-log" style="flex:1; min-width:0;" placeholder="[${currentLogTab}] 빠른 한 줄 기록 (Enter 시 현재시각 자동 추가)..." />
-                <button class="btn btn-primary btn-sm" data-action="append-quick-log">기록</button>
-              </div>
-              <textarea id="daily-log-textarea" data-action="edit-daily-log" style="min-height:360px; font-size:14px; line-height:1.65;" placeholder="${currentLogTab} 내용을 자유롭게 기록하세요...">${esc(day.logs[currentLogTab] || '')}</textarea>
-            `}
+              }).join('')}
+            </div>
           </div>`;
 
         const swap = appData.settings.swapDaily;
@@ -1559,6 +1651,7 @@
             <div class="row no-print">
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
               <button class="btn btn-gold btn-sm" data-action="bring-yesterday">어제 미완료 가져오기</button>
+              <button class="btn btn-primary btn-sm" data-action="goto-results">실행 결과 기록 →</button>
             </div>
           </div>
           <div class="view-body">
@@ -1574,7 +1667,7 @@
                 <div class="linked-box goal-box">
                   <div class="row" style="justify-content:space-between; margin-bottom:4px;">
                     <strong style="font-size:12.5px; color:var(--burgundy);">오늘의 목표 실천사항 (${gActions.length}건)</strong>
-                    <button class="btn btn-ghost btn-xs no-print" data-action="goto-mission">목표 관리</button>
+                    <button class="btn btn-ghost btn-xs no-print" data-action="goto-goals">목표 관리</button>
                   </div>
                   <div class="stack-sm">
                     ${gActions.length ? gActions.map(item => `
@@ -1585,282 +1678,375 @@
                   </div>
                 </div>
               </div>
-              <div class="grid-2">${swap ? rightCol + leftCol : leftCol + rightCol}</div>
+              <div class="grid-2">${swap ? timeCol + taskCol : taskCol + timeCol}</div>
             </div>
           </div>`;
       }
 
       /* =======================================================================
-         6. [모듈 2] 주간 계획
+         5-B. [모듈 1-B] 실행 결과 (당일 중요사항 기록 전용 페이지)
+      ======================================================================= */
+      function renderResultsView(root) {
+        const day = ensureDaily(currentDailyDate);
+        const dowIdx = getDowIdx(currentDailyDate);
+        const dowCls = dowIdx === 0 ? 'sun-text' : dowIdx === 6 ? 'sat-text' : '';
+        const sortedTasks = sortTasksByPrioAndSeq(day.tasks);
+        const total = day.tasks.length;
+        const done = day.tasks.filter(t => t.status === 'done').length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">실행 결과</span>
+              <button class="btn btn-outline btn-sm no-print" data-action="daily-offset" data-delta="-1">어제</button>
+              <button class="btn btn-outline btn-sm no-print" data-action="daily-today">오늘</button>
+              <button class="btn btn-outline btn-sm no-print" data-action="daily-offset" data-delta="1">내일</button>
+              <input type="date" id="daily-date-picker" class="num" value="${currentDailyDate}" style="font-weight:800;" />
+              <span class="view-title ${dowCls}">(${DOW_KR[dowIdx]})</span>
+            </div>
+            <div class="row no-print">
+              <span class="badge badge-success num">당일 업무 완료 ${done}/${total} (${pct}%)</span>
+              <button class="btn btn-outline btn-sm" data-action="goto-daily">← 일일 계획</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              ${sortedTasks.length ? `
+                <div class="card" style="padding:10px 14px;">
+                  <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+                    <strong style="font-size:13px; color:var(--navy);">당일 계획 업무 현황 (${done}/${total})</strong>
+                    <span class="card-sub">클릭하여 완료 체크 가능</span>
+                  </div>
+                  <div class="row" style="gap:6px;">
+                    ${sortedTasks.map(t => `
+                      <button class="badge ${t.status === 'done' ? 'badge-success' : 'badge-muted'}" style="padding:4px 9px; font-size:12px; gap:5px;" data-action="toggle-weekly-task" data-date="${currentDailyDate}" data-id="${t.id}">
+                        <span class="prio-pill prio-${t.prio}" style="width:auto; height:18px; padding:0 5px; font-size:10.5px;">${t.prio}${t.seq || 1}</span>
+                        <span class="${t.status === 'done' ? 'task-done-text' : ''}">${esc(t.title)}</span>
+                      </button>`).join('')}
+                  </div>
+                </div>` : ''}
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">당일 중요사항 기록</div>
+                  <div class="tabs">
+                    ${LOG_CATS.map(cat => {
+                      const has = Boolean((day.logs[cat] || '').trim());
+                      return `<button class="tab-btn ${currentLogTab === cat ? 'active' : ''}" data-action="set-log-tab" data-cat="${cat}">${cat}${has ? '<span class="tab-dot"></span>' : ''}</button>`;
+                    }).join('')}
+                    <button class="tab-btn ${currentLogTab === 'ALL' ? 'active' : ''}" data-action="set-log-tab" data-cat="ALL">전체 보기</button>
+                  </div>
+                </div>
+                ${currentLogTab === 'ALL' ? `
+                  <div class="stack">
+                    ${LOG_CATS.map(cat => {
+                      const val = (day.logs[cat] || '').trim();
+                      if (!val) return '';
+                      return `<div style="padding:12px; background:var(--bg-subtle); border-radius:8px; border-left:3.5px solid var(--navy);">
+                        <div style="font-size:12.5px; font-weight:800; color:var(--burgundy); margin-bottom:5px;">${cat}</div>
+                        <div class="full-text" style="font-size:14px;">${esc(val)}</div>
+                      </div>`;
+                    }).join('') || `<div class="card-sub" style="padding:14px;">작성된 당일 실행 결과 및 기록이 없습니다.</div>`}
+                  </div>
+                ` : `
+                  <div class="row no-print" style="margin-bottom:10px; flex-wrap:nowrap;">
+                    <input type="text" id="daily-quick-log" style="flex:1; min-width:0;" placeholder="[${currentLogTab}] 빠른 한 줄 기록 (Enter 시 현재시각 자동 추가)..." />
+                    <button class="btn btn-primary btn-sm" data-action="append-quick-log">기록</button>
+                  </div>
+                  <textarea id="daily-log-textarea" data-action="edit-daily-log" style="min-height:420px; font-size:14.5px; line-height:1.7;" placeholder="${currentLogTab} 내용을 자유롭게 기록하세요...">${esc(day.logs[currentLogTab] || '')}</textarea>
+                `}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         6. [모듈 2] 주간 계획 (역할별 주간 목표 + 7일 통합 보드 + 회고)
       ======================================================================= */
       function renderWeeklyView(root) {
-        const mon = getMondayOf(currentWeekAnchor);
-        const sun = offsetDate(mon, 6);
-        const wk = ensureWeek(mon);
-        const days = Array.from({ length: 7 }, (_, i) => offsetDate(mon, i));
-        const dayOpts = days.map(d => `<option value="${d}">${d.slice(5)} (${DOW_KR[getDowIdx(d)]})</option>`).join('');
-        const showSched = calDisplayMode === 'all' || calDisplayMode === 'schedule';
-        const showTask = calDisplayMode === 'all' || calDisplayMode === 'task';
+        const monStr = getMondayOf(currentWeekAnchor);
+        const sunStr = offsetDate(monStr, 6);
+        const wk = ensureWeek(monStr);
+        const days = Array.from({ length: 7 }, (_, i) => offsetDate(monStr, i));
+        const today = getTodayStr();
 
         root.innerHTML = `
           <div class="view-header">
             <div class="view-title-wrap">
               ${mobileMenuBtnHtml()}
               <span class="view-title">주간 계획</span>
-              <span class="badge badge-muted num">${mon} ~ ${sun}</span>
+              <button class="btn btn-outline btn-sm no-print" data-action="week-offset" data-delta="-7">이전 주</button>
+              <button class="btn btn-outline btn-sm no-print" data-action="week-today">이번 주</button>
+              <button class="btn btn-outline btn-sm no-print" data-action="week-offset" data-delta="7">다음 주</button>
+              <span class="badge badge-muted num">${monStr} ~ ${sunStr}</span>
             </div>
-            <div class="row no-print">
-              <div class="tabs" style="margin-right:4px;">
-                <button class="tab-btn ${calDisplayMode === 'all' ? 'active' : ''}" data-action="set-cal-mode" data-mode="all">전체</button>
-                <button class="tab-btn ${calDisplayMode === 'schedule' ? 'active' : ''}" data-action="set-cal-mode" data-mode="schedule">일정만</button>
-                <button class="tab-btn ${calDisplayMode === 'task' ? 'active' : ''}" data-action="set-cal-mode" data-mode="task">업무만</button>
-              </div>
-              <button class="btn btn-outline btn-sm" data-action="week-offset" data-delta="-7">이전 주</button>
-              <button class="btn btn-outline btn-sm" data-action="week-today">이번 주</button>
-              <button class="btn btn-outline btn-sm" data-action="week-offset" data-delta="7">다음 주</button>
+            <div class="tabs no-print">
+              <button class="tab-btn ${calDisplayMode === 'all' ? 'active' : ''}" data-action="set-cal-mode" data-mode="all">전체</button>
+              <button class="tab-btn ${calDisplayMode === 'schedule' ? 'active' : ''}" data-action="set-cal-mode" data-mode="schedule">일정만</button>
+              <button class="tab-btn ${calDisplayMode === 'tasks' ? 'active' : ''}" data-action="set-cal-mode" data-mode="tasks">업무만</button>
             </div>
           </div>
           <div class="view-body">
             <div class="container stack">
-              <div class="grid-2">
-                <div class="card">
-                  <div class="card-header">
-                    <div class="card-title">역할별 핵심 목표 (Big Rocks)</div>
-                    <span class="card-sub">일일 A등급 전송</span>
-                  </div>
-                  <div class="row no-print" style="margin-bottom:10px;">
-                    <input type="text" id="wk-role-input" style="width:110px;" placeholder="역할 (예: 업무)" />
-                    <input type="text" id="wk-goal-input" style="flex:1;" placeholder="이번 주 핵심 목표..." />
-                    <button class="btn btn-burgundy btn-sm" data-action="add-weekly-rock">추가</button>
-                  </div>
-                  <div class="stack-sm">
-                    ${wk.rocks.length ? wk.rocks.map(r => `
-                      <div class="task-row">
-                        <span class="badge badge-burgundy">${esc(r.role)}</span>
-                        <span class="full-text" style="flex:1; font-weight:600;">${esc(r.goal)}</span>
-                        <select class="no-print" style="font-size:11.5px; padding:3px 5px;" data-action="send-rock-day" data-id="${r.id}">
-                          <option value="">A등급 전송</option>${dayOpts}
-                        </select>
-                        <button class="btn btn-ghost btn-xs no-print" data-action="delete-weekly-rock" data-id="${r.id}">✕</button>
-                      </div>`).join('') : `<div class="card-sub">이번 주 핵심 목표를 등록하세요.</div>`}
-                  </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">주간 핵심 목표 (Big Rocks)</div>
+                  <span class="card-sub">요일을 선택하면 해당 날짜 일일 계획 A등급 업무로 자동 전송됩니다</span>
                 </div>
-                <div class="card">
-                  <div class="card-header">
-                    <div class="card-title">주간 회고 및 피드백</div>
-                  </div>
-                  <textarea data-action="edit-weekly-review" data-mon="${mon}" style="min-height:110px;" placeholder="이번 주 잘한 점, 개선할 점, 다음 주 준비사항...">${esc(wk.review || '')}</textarea>
+                <div class="row no-print" style="margin-bottom:10px;">
+                  <input type="text" id="wk-role-input" style="width:140px;" placeholder="역할 (예: 업무/가족)" />
+                  <input type="text" id="wk-goal-input" style="flex:1; min-width:180px;" placeholder="이번 주 반드시 완수할 핵심 목표..." />
+                  <button class="btn btn-burgundy btn-sm" data-action="add-weekly-rock">추가</button>
+                </div>
+                <div class="stack-sm">
+                  ${wk.rocks.length ? wk.rocks.map(r => `
+                    <div class="task-row">
+                      <span class="badge badge-gold">${esc(r.role)}</span>
+                      <span class="full-text" style="flex:1; font-weight:700; font-size:13.5px;">${esc(r.goal)}</span>
+                      <select class="no-print" style="font-size:12px; padding:3px 6px;" data-action="send-rock-day" data-id="${r.id}">
+                        <option value="">일일 계획 전송...</option>
+                        ${days.map(d => `<option value="${d}">${d.slice(5)} (${DOW_KR[getDowIdx(d)]})</option>`).join('')}
+                      </select>
+                      <button class="btn btn-ghost btn-xs no-print" data-action="delete-weekly-rock" data-id="${r.id}">✕</button>
+                    </div>`).join('') : `<div class="card-sub">등록된 주간 핵심 목표가 없습니다.</div>`}
                 </div>
               </div>
 
-              <div class="card">
-                <div class="card-header">
-                  <div class="card-title">주간 7일 연동 보드 (월~일)</div>
-                  <span class="card-sub">상단 선택창으로 전체·일정만·업무만 전환 · 날짜 클릭 시 일일 이동</span>
-                </div>
-                <div class="cal-grid-7">
-                  ${days.map(d => {
-                    const dowIdx = getDowIdx(d);
-                    const wkCls = dowIdx === 0 ? 'sun-cell' : dowIdx === 6 ? 'sat-cell' : '';
-                    const txtCls = dowIdx === 0 ? 'sun-text' : dowIdx === 6 ? 'sat-text' : '';
-                    const tasks = appData.daily[d]?.tasks || [];
-                    const done = tasks.filter(t => t.status === 'done').length;
-                    const mMemo = getMonthlyMemo(d);
-                    const gActions = getGoalActionsForDate(d);
-                    return `
-                      <div class="cal-cell ${wkCls} ${d === getTodayStr() ? 'today' : ''}">
-                        <div class="row" style="justify-content:space-between; border-bottom:1px solid rgba(15,23,42,0.08); padding-bottom:4px;">
-                          <span class="cal-day-num ${txtCls}" style="font-size:13px;" data-action="goto-daily-date" data-date="${d}" title="일일 페이지로 이동">${d.slice(5)} (${DOW_KR[dowIdx]})</span>
-                          ${tasks.length ? `<span class="badge badge-muted num">${done}/${tasks.length}</span>` : ''}
+              <div class="cal-grid-7">
+                ${days.map(dateStr => {
+                  const dow = getDowIdx(dateStr);
+                  const isToday = dateStr === today;
+                  const cellCls = dow === 0 ? 'sun-cell' : dow === 6 ? 'sat-cell' : '';
+                  const textCls = dow === 0 ? 'sun-text' : dow === 6 ? 'sat-text' : '';
+                  const mMemo = getMonthlyMemo(dateStr);
+                  const dTasks = sortTasksByPrioAndSeq(appData.daily[dateStr]?.tasks || []);
+                  const gActs = getGoalActionsForDate(dateStr);
+
+                  return `
+                    <div class="cal-cell ${cellCls} ${isToday ? 'today' : ''}">
+                      <div class="row" style="justify-content:space-between; border-bottom:1px solid rgba(15,23,42,0.08); padding-bottom:4px;">
+                        <span class="cal-day-num ${textCls}" data-action="goto-daily-date" data-date="${dateStr}">${Number(dateStr.slice(5, 7))}/${Number(dateStr.slice(8, 10))} (${DOW_KR[dow]})</span>
+                        ${dTasks.length ? `<span class="badge badge-muted num" style="font-size:10px;">${dTasks.filter(t => t.status === 'done').length}/${dTasks.length}</span>` : ''}
+                      </div>
+                      ${calDisplayMode !== 'tasks' ? `
+                        <textarea class="cal-note-area" data-action="edit-monthly-cell" data-date="${dateStr}" placeholder="">${esc(mMemo)}</textarea>
+                      ` : ''}
+                      ${calDisplayMode !== 'schedule' ? `
+                        <div class="stack-sm" style="gap:3px; flex:1;">
+                          ${dTasks.map(t => `
+                            <div class="weekly-task-row">
+                              <button class="weekly-chk ${t.status === 'done' ? 'done' : ''}" data-action="toggle-weekly-task" data-date="${dateStr}" data-id="${t.id}">${t.status === 'done' ? '●' : ''}</button>
+                              <span class="${t.status === 'done' ? 'task-done-text' : ''}" style="flex:1;"><strong>${t.prio}${t.seq || 1}</strong> ${esc(t.title)}</span>
+                              <button class="no-print" style="color:var(--ink-light); font-size:11px;" data-action="delete-weekly-task" data-date="${dateStr}" data-id="${t.id}">✕</button>
+                            </div>`).join('')}
+                          ${gActs.map(ga => `
+                            <div class="weekly-task-row" style="color:var(--burgundy);">
+                              <button class="weekly-chk ${ga.action.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${ga.goalId}" data-action-id="${ga.action.id}">${ga.action.done ? '●' : ''}</button>
+                              <span class="${ga.action.done ? 'task-done-text' : ''}" style="flex:1; font-weight:600;">★ ${esc(ga.action.text)}</span>
+                            </div>`).join('')}
                         </div>
-                        ${showSched ? `
-                          <div>
-                            <textarea class="cal-note-area" data-action="edit-monthly-cell" data-date="${d}" placeholder="">${esc(mMemo)}</textarea>
-                          </div>` : ''}
-                        ${showTask ? `
-                          <div style="${showSched ? 'border-top:1px dashed rgba(15,23,42,0.12); padding-top:4px;' : ''} display:flex; flex-direction:column; gap:3px; flex:1;">
-                            ${gActions.map(item => `
-                              <div class="weekly-task-row">
-                                <button class="weekly-chk ${item.action.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${item.goalId}" data-action-id="${item.action.id}">${item.action.done ? '●' : ''}</button>
-                                <span class="full-text ${item.action.done ? 'task-done-text' : ''}" style="color:var(--burgundy); font-weight:600;">[목표] ${esc(item.action.text)}</span>
-                              </div>`).join('')}
-                            ${tasks.map(t => `
-                              <div class="weekly-task-row">
-                                <button class="weekly-chk ${t.status === 'done' ? 'done' : ''}" data-action="toggle-weekly-task" data-date="${d}" data-id="${t.id}">${t.status === 'done' ? '●' : ''}</button>
-                                <span class="full-text ${t.status === 'done' ? 'task-done-text' : ''}" style="flex:1;">${esc(t.title)}</span>
-                                <button class="no-print" style="color:var(--ink-light); font-size:11px; flex-shrink:0;" data-action="delete-weekly-task" data-date="${d}" data-id="${t.id}">✕</button>
-                              </div>`).join('')}
-                            <input type="text" class="weekly-inline-input no-print" data-action="add-weekly-inline-task" data-date="${d}" placeholder="" />
-                          </div>` : ''}
-                      </div>`;
-                  }).join('')}
-                </div>
+                        <input type="text" class="weekly-inline-input no-print" data-action="add-weekly-inline-task" data-date="${dateStr}" placeholder="" />
+                      ` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
+
+              <div class="card">
+                <div class="card-header"><div class="card-title">주간 회고 및 피드백</div></div>
+                <textarea data-action="edit-weekly-review" data-mon="${monStr}" style="min-height:80px;" placeholder="이번 주 잘한 점, 아쉬운 점, 다음 주 개선할 점을 기록하세요...">${esc(wk.review || '')}</textarea>
               </div>
             </div>
           </div>`;
       }
 
       /* =======================================================================
-         7. [모듈 3] 월간 달력
+         7. [모듈 3] 월간 달력 (일정·업무 필터링 + 양방향 실시간 동기화)
       ======================================================================= */
       function renderMonthlyView(root) {
-        const mk = `${currentMonthYear}-${String(currentMonthNum).padStart(2, '0')}`;
+        const y = currentMonthYear;
+        const m = currentMonthNum;
+        const mk = `${y}-${String(m).padStart(2, '0')}`;
         const mGoal = appData.monthly[mk]?.goal || '';
-        const firstDow = new Date(currentMonthYear, currentMonthNum - 1, 1).getDay();
-        const lastDate = new Date(currentMonthYear, currentMonthNum, 0).getDate();
+        const firstDow = new Date(y, m - 1, 1).getDay();
+        const lastDate = new Date(y, m, 0).getDate();
+        const prevLastDate = new Date(y, m - 1, 0).getDate();
         const today = getTodayStr();
-        const showSched = calDisplayMode === 'all' || calDisplayMode === 'schedule';
-        const showTask = calDisplayMode === 'all' || calDisplayMode === 'task';
 
-        let cellsHtml = '';
-        for (let i = 0; i < firstDow; i++) cellsHtml += `<div class="cal-cell other-month"></div>`;
+        const cells = [];
+        for (let i = firstDow - 1; i >= 0; i--) {
+          const pd = new Date(y, m - 2, prevLastDate - i);
+          cells.push({
+            dateStr: `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, '0')}-${String(pd.getDate()).padStart(2, '0')}`,
+            dayNum: pd.getDate(),
+            other: true
+          });
+        }
         for (let d = 1; d <= lastDate; d++) {
-          const ds = `${mk}-${String(d).padStart(2, '0')}`;
-          const dowIdx = (firstDow + d - 1) % 7;
-          const wkCls = dowIdx === 0 ? 'sun-cell' : dowIdx === 6 ? 'sat-cell' : '';
-          const txtCls = dowIdx === 0 ? 'sun-text' : dowIdx === 6 ? 'sat-text' : '';
-          const tasks = appData.daily[ds]?.tasks || [];
-          const done = tasks.filter(t => t.status === 'done').length;
-          const gActions = getGoalActionsForDate(ds);
-          const memo = getMonthlyMemo(ds);
-
-          cellsHtml += `
-            <div class="cal-cell ${wkCls} ${ds === today ? 'today' : ''}">
-              <div class="row" style="justify-content:space-between; flex-wrap:nowrap;">
-                <span class="cal-day-num ${txtCls}" data-action="goto-daily-date" data-date="${ds}" title="일일 페이지로 이동">${d}</span>
-                ${tasks.length ? `<span class="badge badge-burgundy num">${done}/${tasks.length}</span>` : ''}
-              </div>
-              ${showSched ? `
-                <div>
-                  <textarea class="cal-note-area" data-action="edit-monthly-cell" data-date="${ds}" placeholder="">${esc(memo)}</textarea>
-                </div>` : ''}
-              ${showTask ? `
-                <div style="${showSched ? 'margin-top:auto; padding-top:4px; border-top:1px dashed rgba(15,23,42,0.12);' : ''} display:flex; flex-direction:column; gap:3px; flex:1;">
-                  ${gActions.map(item => `
-                    <div class="weekly-task-row">
-                      <button class="weekly-chk ${item.action.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${item.goalId}" data-action-id="${item.action.id}">${item.action.done ? '●' : ''}</button>
-                      <span class="full-text ${item.action.done ? 'task-done-text' : ''}" style="color:var(--burgundy); font-weight:700;">◆ ${esc(item.action.text)}</span>
-                    </div>`).join('')}
-                  ${tasks.map(t => `
-                    <div class="weekly-task-row">
-                      <button class="weekly-chk ${t.status === 'done' ? 'done' : ''}" data-action="toggle-weekly-task" data-date="${ds}" data-id="${t.id}">${t.status === 'done' ? '●' : ''}</button>
-                      <span class="full-text ${t.status === 'done' ? 'task-done-text' : ''}" style="flex:1;">${esc(t.title)}</span>
-                      <button class="no-print" style="color:var(--ink-light); font-size:10.5px; flex-shrink:0;" data-action="delete-weekly-task" data-date="${ds}" data-id="${t.id}">✕</button>
-                    </div>`).join('')}
-                  <input type="text" class="weekly-inline-input no-print" data-action="add-weekly-inline-task" data-date="${ds}" placeholder="" />
-                </div>` : ''}
-            </div>`;
+          cells.push({
+            dateStr: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+            dayNum: d,
+            other: false
+          });
+        }
+        let nextDay = 1;
+        while (cells.length % 7 !== 0) {
+          const nd = new Date(y, m, nextDay++);
+          cells.push({
+            dateStr: `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, '0')}-${String(nd.getDate()).padStart(2, '0')}`,
+            dayNum: nd.getDate(),
+            other: true
+          });
         }
 
         root.innerHTML = `
           <div class="view-header">
             <div class="view-title-wrap">
               ${mobileMenuBtnHtml()}
-              <span class="view-title">${currentMonthYear}년 ${currentMonthNum}월</span>
+              <span class="view-title">${y}년 ${m}월</span>
+              <button class="btn btn-outline btn-sm no-print" data-action="month-offset" data-delta="-1">이전 달</button>
+              <button class="btn btn-outline btn-sm no-print" data-action="month-today">이번 달</button>
+              <button class="btn btn-outline btn-sm no-print" data-action="month-offset" data-delta="1">다음 달</button>
             </div>
-            <div class="row no-print">
-              <div class="tabs" style="margin-right:4px;">
-                <button class="tab-btn ${calDisplayMode === 'all' ? 'active' : ''}" data-action="set-cal-mode" data-mode="all">전체</button>
-                <button class="tab-btn ${calDisplayMode === 'schedule' ? 'active' : ''}" data-action="set-cal-mode" data-mode="schedule">일정만</button>
-                <button class="tab-btn ${calDisplayMode === 'task' ? 'active' : ''}" data-action="set-cal-mode" data-mode="task">업무만</button>
-              </div>
-              <button class="btn btn-outline btn-sm" data-action="month-offset" data-delta="-1">이전 달</button>
-              <button class="btn btn-outline btn-sm" data-action="month-today">이번 달</button>
-              <button class="btn btn-outline btn-sm" data-action="month-offset" data-delta="1">다음 달</button>
+            <div class="tabs no-print">
+              <button class="tab-btn ${calDisplayMode === 'all' ? 'active' : ''}" data-action="set-cal-mode" data-mode="all">전체</button>
+              <button class="tab-btn ${calDisplayMode === 'schedule' ? 'active' : ''}" data-action="set-cal-mode" data-mode="schedule">일정만</button>
+              <button class="tab-btn ${calDisplayMode === 'tasks' ? 'active' : ''}" data-action="set-cal-mode" data-mode="tasks">업무만</button>
             </div>
           </div>
           <div class="view-body">
             <div class="container stack">
               <div class="card" style="padding:10px 14px;">
-                <div class="row" style="gap:10px; align-items:flex-start;">
-                  <strong style="font-size:13px; color:var(--burgundy); padding-top:6px; white-space:nowrap;">월간 핵심 목표</strong>
-                  <textarea data-action="edit-monthly-goal" data-mk="${mk}" style="flex:1; min-height:34px; background:var(--bg-subtle); border-color:transparent;" placeholder="이번 달 반드시 달성할 핵심 목표를 기록하세요...">${esc(mGoal)}</textarea>
+                <div class="row" style="gap:10px; flex-wrap:nowrap;">
+                  <strong style="font-size:13px; color:var(--burgundy); white-space:nowrap;">이달의 핵심 목표</strong>
+                  <input type="text" data-action="edit-monthly-goal" data-mk="${mk}" value="${esc(mGoal)}" style="flex:1; border-color:transparent; background:var(--bg-subtle); font-weight:700;" placeholder="${m}월의 핵심 목표를 입력하세요..." />
                 </div>
               </div>
+
               <div class="cal-grid-7">
-                ${DOW_KR.map((d, idx) => `<div class="cal-dow-header ${idx === 0 ? 'sun-text sun-cell' : idx === 6 ? 'sat-text sat-cell' : ''}">${d}</div>`).join('')}
+                ${DOW_KR.map((d, idx) => `<div class="cal-dow-header ${idx === 0 ? 'sun-text' : idx === 6 ? 'sat-text' : ''}">${d}</div>`).join('')}
+                ${cells.map(c => {
+                  const dow = getDowIdx(c.dateStr);
+                  const isToday = c.dateStr === today;
+                  const cellCls = dow === 0 ? 'sun-cell' : dow === 6 ? 'sat-cell' : '';
+                  const textCls = dow === 0 ? 'sun-text' : dow === 6 ? 'sat-text' : '';
+                  const mMemo = getMonthlyMemo(c.dateStr);
+                  const dTasks = sortTasksByPrioAndSeq(appData.daily[c.dateStr]?.tasks || []);
+                  const gActs = getGoalActionsForDate(c.dateStr);
+
+                  return `
+                    <div class="cal-cell ${cellCls} ${c.other ? 'other-month' : ''} ${isToday ? 'today' : ''}">
+                      <div class="row" style="justify-content:space-between;">
+                        <span class="cal-day-num ${textCls}" data-action="goto-daily-date" data-date="${c.dateStr}">${c.dayNum}</span>
+                        ${dTasks.length ? `<span class="badge badge-muted num" style="font-size:10px; padding:1px 5px;">${dTasks.filter(t => t.status === 'done').length}/${dTasks.length}</span>` : ''}
+                      </div>
+                      ${calDisplayMode !== 'tasks' ? `
+                        <textarea class="cal-note-area" data-action="edit-monthly-cell" data-date="${c.dateStr}" placeholder="">${esc(mMemo)}</textarea>
+                      ` : ''}
+                      ${calDisplayMode !== 'schedule' ? `
+                        <div class="stack-sm" style="gap:2px; flex:1;">
+                          ${dTasks.map(t => `
+                            <div class="weekly-task-row">
+                              <button class="weekly-chk ${t.status === 'done' ? 'done' : ''}" data-action="toggle-weekly-task" data-date="${c.dateStr}" data-id="${t.id}">${t.status === 'done' ? '●' : ''}</button>
+                              <span class="${t.status === 'done' ? 'task-done-text' : ''}" style="flex:1;"><strong>${t.prio}${t.seq || 1}</strong> ${esc(t.title)}</span>
+                            </div>`).join('')}
+                          ${gActs.map(ga => `
+                            <div class="weekly-task-row" style="color:var(--burgundy);">
+                              <button class="weekly-chk ${ga.action.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${ga.goalId}" data-action-id="${ga.action.id}">${ga.action.done ? '●' : ''}</button>
+                              <span class="${ga.action.done ? 'task-done-text' : ''}" style="flex:1; font-weight:600;">★ ${esc(ga.action.text)}</span>
+                            </div>`).join('')}
+                        </div>
+                        <input type="text" class="weekly-inline-input no-print" data-action="add-weekly-inline-task" data-date="${c.dateStr}" placeholder="" />
+                      ` : ''}
+                    </div>`;
+                }).join('')}
               </div>
-              <div class="cal-grid-7">${cellsHtml}</div>
             </div>
           </div>`;
       }
 
       /* =======================================================================
-         8. [모듈 4] 연간 달력
+         8. [모듈 4] 연간 달력 (12개월 미니 달력 + 연간 주요 마일스톤)
       ======================================================================= */
       function renderYearlyView(root) {
-        const ms = (appData.yearly.milestones || []).filter(m => String(m.date || '').startsWith(String(currentYearNum)));
+        const y = currentYearNum;
         const today = getTodayStr();
-        let monthsHtml = '';
+        const milestones = [...(appData.yearly?.milestones || [])]
+          .filter(ms => !ms.date || ms.date.startsWith(String(y)))
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
-        for (let m = 1; m <= 12; m++) {
-          const mk = `${currentYearNum}-${String(m).padStart(2, '0')}`;
-          const firstDow = new Date(currentYearNum, m - 1, 1).getDay();
-          const lastDate = new Date(currentYearNum, m, 0).getDate();
-          let daysHtml = DOW_KR.map((dw, idx) =>
-            `<div class="mini-dow ${idx === 0 ? 'sun-text' : idx === 6 ? 'sat-text' : ''}">${dw}</div>`
-          ).join('');
-          for (let i = 0; i < firstDow; i++) daysHtml += `<div></div>`;
-          for (let d = 1; d <= lastDate; d++) {
-            const ds = `${mk}-${String(d).padStart(2, '0')}`;
-            const dowIdx = (firstDow + d - 1) % 7;
-            const cCls = dowIdx === 0 ? 'sun-text' : dowIdx === 6 ? 'sat-text' : '';
-            const day = appData.daily[ds];
-            const has = Boolean(
-              day?.tasks?.length ||
-              (day?.logs && Object.values(day.logs).some(v => v && v.trim())) ||
-              getMonthlyMemo(ds).trim() ||
-              getGoalActionsForDate(ds).length
-            );
-            daysHtml += `<div class="mini-day ${cCls} ${ds === today ? 'is-today' : ''} ${has ? 'has-data' : ''}" data-action="goto-daily-date" data-date="${ds}">${d}</div>`;
-          }
-          monthsHtml += `
+        const monthsHtml = Array.from({ length: 12 }, (_, idx) => {
+          const m = idx + 1;
+          const firstDow = new Date(y, m - 1, 1).getDay();
+          const lastDate = new Date(y, m, 0).getDate();
+          const blanks = Array.from({ length: firstDow }, () => `<div></div>`).join('');
+          const daysHtml = Array.from({ length: lastDate }, (_, dIdx) => {
+            const d = dIdx + 1;
+            const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const dow = getDowIdx(dateStr);
+            const hasMemo = Boolean(getMonthlyMemo(dateStr).trim());
+            const hasTasks = (appData.daily[dateStr]?.tasks || []).length > 0;
+            const hasGoal = getGoalActionsForDate(dateStr).length > 0;
+            const hasData = hasMemo || hasTasks || hasGoal;
+            const dowCls = dow === 0 ? 'sun-text' : dow === 6 ? 'sat-text' : '';
+            return `<div class="mini-day ${dowCls} ${dateStr === today ? 'is-today' : ''} ${hasData ? 'has-data' : ''}" data-action="goto-daily-date" data-date="${dateStr}">${d}</div>`;
+          }).join('');
+
+          return `
             <div class="mini-month">
               <div class="mini-month-head" data-action="goto-month-num" data-month="${m}">
                 <span>${m}월</span>
+                <span style="font-size:11px; color:var(--ink-light);">월간 →</span>
               </div>
-              <div class="mini-cal-grid">${daysHtml}</div>
+              <div class="mini-cal-grid">
+                ${DOW_KR.map((dw, di) => `<div class="mini-dow ${di === 0 ? 'sun-text' : di === 6 ? 'sat-text' : ''}">${dw}</div>`).join('')}
+                ${blanks}
+                ${daysHtml}
+              </div>
             </div>`;
-        }
+        }).join('');
 
         root.innerHTML = `
           <div class="view-header">
             <div class="view-title-wrap">
               ${mobileMenuBtnHtml()}
-              <span class="view-title">${currentYearNum}년 연간 달력</span>
+              <span class="view-title">${y}년 연간 달력</span>
+              <button class="btn btn-outline btn-sm no-print" data-action="year-offset" data-delta="-1">이전 해</button>
+              <button class="btn btn-outline btn-sm no-print" data-action="year-today">올해</button>
+              <button class="btn btn-outline btn-sm no-print" data-action="year-offset" data-delta="1">다음 해</button>
             </div>
-            <div class="row no-print">
-              <button class="btn btn-outline btn-sm" data-action="year-offset" data-delta="-1">이전 해</button>
-              <button class="btn btn-outline btn-sm" data-action="year-today">올해</button>
-              <button class="btn btn-outline btn-sm" data-action="year-offset" data-delta="1">다음 해</button>
-            </div>
+            <span class="card-sub">월 제목 클릭 시 월간 달력, 날짜 클릭 시 일일 계획으로 이동합니다</span>
           </div>
           <div class="view-body">
             <div class="container stack">
+              <div class="year-grid">${monthsHtml}</div>
+
               <div class="card">
                 <div class="card-header">
-                  <div class="card-title">${currentYearNum}년 주요 마일스톤</div>
+                  <div class="card-title">${y}년 주요 연간 마일스톤</div>
+                  <span class="badge badge-burgundy num">${milestones.length}건</span>
                 </div>
                 <div class="row no-print" style="margin-bottom:10px;">
-                  <input type="date" id="yr-ms-date" value="${currentYearNum}-${today.slice(5)}" />
-                  <input type="text" id="yr-ms-title" style="flex:1;" placeholder="연간 주요 일정·마일스톤 입력..." />
-                  <button class="btn btn-burgundy btn-sm" data-action="add-milestone">추가</button>
+                  <input type="date" id="yr-ms-date" value="${y === Number(today.slice(0, 4)) ? today : y + '-01-01'}" class="num" />
+                  <input type="text" id="yr-ms-title" style="flex:1; min-width:200px;" placeholder="연간 주요 일정, 시험, 기념일, 프로젝트 마감 등..." />
+                  <button class="btn btn-burgundy btn-sm" data-action="add-milestone">등록</button>
                 </div>
-                <div class="row" style="gap:8px;">
-                  ${ms.length ? ms.sort((a, b) => a.date.localeCompare(b.date)).map(x => `
-                    <span class="badge badge-gold" style="padding:5px 10px; font-size:12.5px; gap:6px;">
-                      <span class="num">${esc(x.date)}</span> ${esc(x.title)}
-                      <button class="no-print" data-action="delete-milestone" data-id="${x.id}" style="color:var(--danger); font-weight:800;">✕</button>
-                    </span>`).join('') : `<span class="card-sub">등록된 연간 마일스톤이 없습니다.</span>`}
+                <div class="stack-sm">
+                  ${milestones.length ? milestones.map(ms => `
+                    <div class="task-row">
+                      <button class="badge badge-gold num" data-action="goto-daily-date" data-date="${ms.date}">${esc(ms.date)}</button>
+                      <span class="full-text" style="flex:1; font-weight:700; font-size:13.5px;">${esc(ms.title)}</span>
+                      <button class="btn btn-ghost btn-xs no-print" data-action="delete-milestone" data-id="${ms.id}">✕</button>
+                    </div>`).join('') : `<div class="card-sub">등록된 연간 마일스톤이 없습니다.</div>`}
                 </div>
               </div>
-              <div class="year-grid">${monthsHtml}</div>
             </div>
           </div>`;
       }
 
       /* =======================================================================
-         9. [모듈 5] 사명·가치·목표·버킷리스트
+         9. [모듈 5-A] 사명 · 핵심가치 · 역할 · 버킷리스트
       ======================================================================= */
       function renderMissionView(root) {
         const m = appData.mission;
@@ -1868,18 +2054,19 @@
           <div class="view-header">
             <div class="view-title-wrap">
               ${mobileMenuBtnHtml()}
-              <span class="view-title">사명 · 핵심가치 · 목표 · 버킷리스트</span>
+              <span class="view-title">사명 · 핵심가치 · 역할 · 버킷리스트</span>
             </div>
+            <button class="btn btn-burgundy btn-sm no-print" data-action="goto-goals">목표 관리 →</button>
           </div>
           <div class="view-body">
             <div class="container stack">
               <div class="card">
-                <div class="card-header"><div class="card-title">개인 사명서 (Personal Mission Statement)</div></div>
-                <textarea data-action="edit-mission-stmt" style="min-height:90px; font-size:14.5px;" placeholder="나는 어떤 사람으로 살고 싶은가? 나의 삶의 목적과 원칙을 기록하세요...">${esc(m.statement || '')}</textarea>
+                <div class="card-header"><div class="card-title">1. 개인 사명서 (Personal Mission Statement)</div></div>
+                <textarea data-action="edit-mission-stmt" style="min-height:95px; font-size:14.5px;" placeholder="나는 어떤 사람으로 살고 싶은가? 나의 삶의 목적과 원칙을 기록하세요...">${esc(m.statement || '')}</textarea>
               </div>
 
               <div class="card">
-                <div class="card-header"><div class="card-title">핵심 가치 (Core Values)</div></div>
+                <div class="card-header"><div class="card-title">2. 핵심 가치 (Core Values)</div></div>
                 <div class="row no-print" style="margin-bottom:10px; align-items:flex-start;">
                   <input type="text" id="val-title-in" style="width:180px;" placeholder="핵심 가치명" />
                   <textarea id="val-desc-in" style="flex:1; min-height:36px;" placeholder="가치에 대한 상세 설명 및 실천 원칙..."></textarea>
@@ -1899,56 +2086,28 @@
 
               <div class="card">
                 <div class="card-header">
-                  <div class="card-title">목표 설정 및 일자별 실천사항</div>
-                  <span class="card-sub">실천사항 날짜는 일일·주간·월간·연간 달력과 자동 연동됩니다</span>
+                  <div class="card-title">3. 역할 (Life & Work Roles)</div>
+                  <span class="card-sub">목표 관리에서 역할별로 연계하여 활용할 수 있습니다</span>
                 </div>
-                <div class="row no-print" style="margin-bottom:12px;">
-                  <select id="goal-cat-in">
-                    <option value="업무">업무</option><option value="자기계발">자기계발</option>
-                    <option value="재무">재무</option><option value="건강">건강</option><option value="가족/관계">가족/관계</option>
-                  </select>
-                  <input type="text" id="goal-title-in" style="flex:1;" placeholder="목표 제목..." />
-                  <input type="date" id="goal-target-in" value="${getTodayStr()}" />
-                  <button class="btn btn-burgundy btn-sm" data-action="add-goal">목표 추가</button>
+                <div class="row no-print" style="margin-bottom:10px; align-items:flex-start;">
+                  <input type="text" id="role-title-in" style="width:180px;" placeholder="역할명 (예: 원장, 중개사, 행정사, 가장)" />
+                  <textarea id="role-desc-in" style="flex:1; min-height:36px;" placeholder="이 역할에서 추구하는 모습과 핵심 책임..."></textarea>
+                  <button class="btn btn-burgundy btn-sm" data-action="add-role">역할 추가</button>
                 </div>
-                <div class="stack">
-                  ${(m.goals || []).length ? m.goals.map(g => {
-                    recalcGoalProgress(g);
-                    return `
-                      <div style="padding:12px; border:1px solid var(--border-warm); border-radius:9px; background:var(--bg-subtle);">
-                        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-                          <div class="row">
-                            <span class="badge badge-burgundy">${esc(g.category || '목표')}</span>
-                            <strong style="font-size:15px;">${esc(g.title)}</strong>
-                            ${g.targetDate ? `<span class="badge badge-muted num">목표일 ${esc(g.targetDate)}</span>` : ''}
-                          </div>
-                          <div class="row">
-                            <span class="badge badge-gold num">${g.progress || 0}%</span>
-                            <button class="btn btn-ghost btn-xs no-print" data-action="delete-goal" data-id="${g.id}">삭제</button>
-                          </div>
-                        </div>
-                        <div class="progress-track" style="width:100%; margin-bottom:10px;"><div class="progress-fill" style="width:${g.progress || 0}%"></div></div>
-                        <div class="row no-print" style="margin-bottom:8px;">
-                          <input type="date" id="ga-date-${g.id}" value="${getTodayStr()}" style="font-size:12px; padding:5px 7px;" />
-                          <input type="text" id="ga-text-${g.id}" style="flex:1; font-size:13px; padding:5px 8px;" placeholder="일자별 실천사항 입력..." />
-                          <button class="btn btn-outline btn-xs" data-action="add-goal-action" data-id="${g.id}">+ 실천 추가</button>
-                        </div>
-                        <div class="stack-sm">
-                          ${(g.actions || []).map(a => `
-                            <div class="weekly-task-row" style="background:#FFFFFF; padding:6px 8px; border-radius:6px; border:1px solid #ECEAE4;">
-                              <button class="weekly-chk ${a.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${g.id}" data-action-id="${a.id}">${a.done ? '●' : ''}</button>
-                              <span class="badge badge-muted num">${esc(a.date)}</span>
-                              <span class="full-text ${a.done ? 'task-done-text' : ''}" style="flex:1; font-weight:600;">${esc(a.text)}</span>
-                              <button class="no-print" style="color:var(--ink-light);" data-action="delete-goal-action" data-goal-id="${g.id}" data-action-id="${a.id}">✕</button>
-                            </div>`).join('')}
-                        </div>
-                      </div>`;
-                  }).join('') : `<div class="card-sub">등록된 목표가 없습니다.</div>`}
+                <div class="grid-2">
+                  ${(m.roles || []).length ? m.roles.map(r => `
+                    <div style="padding:11px; background:var(--bg-subtle); border-radius:8px; border-left:3.5px solid var(--burgundy);">
+                      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+                        <input type="text" data-action="edit-role-title" data-id="${r.id}" value="${esc(r.title)}" style="font-weight:800; border-color:transparent; background:transparent; padding:2px 4px; flex:1;" />
+                        <button class="btn btn-ghost btn-xs no-print" data-action="delete-role" data-id="${r.id}">✕</button>
+                      </div>
+                      <textarea data-action="edit-role-desc" data-id="${r.id}" style="background:#FFFFFF; font-size:13px;">${esc(r.desc || '')}</textarea>
+                    </div>`).join('') : `<div class="card-sub">삶과 업무의 핵심 역할을 추가해 보세요.</div>`}
                 </div>
               </div>
 
               <div class="card">
-                <div class="card-header"><div class="card-title">버킷리스트 (Bucket List)</div></div>
+                <div class="card-header"><div class="card-title">4. 버킷리스트 (Bucket List)</div></div>
                 <div class="row no-print" style="margin-bottom:10px;">
                   <input type="text" id="bucket-in" style="flex:1;" placeholder="인생에서 꼭 이루고 싶은 버킷리스트..." />
                   <button class="btn btn-gold btn-sm" data-action="add-bucket">추가</button>
@@ -1962,6 +2121,125 @@
                       <button class="btn btn-ghost btn-xs no-print" data-action="delete-bucket" data-id="${b.id}">✕</button>
                     </div>`).join('')}
                 </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* =======================================================================
+         9-B. [모듈 5-B] 목표 관리 (목표 설정 및 일자별 실천사항 전용 화면)
+      ======================================================================= */
+      function renderGoalsView(root) {
+        const allGoals = appData.mission.goals || [];
+        allGoals.forEach(recalcGoalProgress);
+        const cats = ['전체', '업무', '자기계발', '재무', '건강', '가족/관계'];
+        const roles = appData.mission.roles || [];
+        const filtered = allGoals.filter(g => goalCatFilter === '전체' || g.category === goalCatFilter);
+
+        const totalGoals = allGoals.length;
+        const doneGoals = allGoals.filter(g => (g.progress || 0) >= 100 && (g.actions || []).length > 0).length;
+        const allActs = allGoals.reduce((acc, g) => acc + (g.actions || []).length, 0);
+        const doneActs = allGoals.reduce((acc, g) => acc + (g.actions || []).filter(a => a.done).length, 0);
+        const overallPct = allActs ? Math.round((doneActs / allActs) * 100) : 0;
+
+        root.innerHTML = `
+          <div class="view-header">
+            <div class="view-title-wrap">
+              ${mobileMenuBtnHtml()}
+              <span class="view-title">목표 관리</span>
+              <span class="badge badge-burgundy num">${filtered.length}개 목표</span>
+            </div>
+            <div class="tabs no-print">
+              ${cats.map(c => `<button class="tab-btn ${goalCatFilter === c ? 'active' : ''}" data-action="set-goal-cat" data-cat="${c}">${c}</button>`).join('')}
+            </div>
+          </div>
+          <div class="view-body">
+            <div class="container stack">
+              <div class="grid-3">
+                <div class="kpi-card">
+                  <div class="kpi-label">전체 설정 목표</div>
+                  <div class="kpi-val" style="color:var(--navy);">${totalGoals}개 <span style="font-size:13px; color:var(--success);">(완료 ${doneGoals}개)</span></div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">등록된 일자별 실천사항</div>
+                  <div class="kpi-val" style="color:var(--burgundy);">${doneActs} / ${allActs}건</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">전체 실천 달성률</div>
+                  <div class="row" style="margin-top:6px; gap:10px;">
+                    <div class="bar-track" style="height:12px;"><div class="bar-fill" style="width:${overallPct}%"></div></div>
+                    <strong class="num" style="font-size:18px; color:var(--gold);">${overallPct}%</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card no-print">
+                <div class="card-header">
+                  <div class="card-title">새 목표 등록</div>
+                  <span class="card-sub">실천사항 날짜는 일일 계획·주간·월간·연간 달력과 자동 연동됩니다</span>
+                </div>
+                <div class="row">
+                  <select id="goal-cat-in">
+                    <option value="업무">업무</option><option value="자기계발">자기계발</option>
+                    <option value="재무">재무</option><option value="건강">건강</option><option value="가족/관계">가족/관계</option>
+                  </select>
+                  <select id="goal-role-in">
+                    <option value="">연관 역할 (선택)</option>
+                    ${roles.map(r => `<option value="${esc(r.title)}">${esc(r.title)}</option>`).join('')}
+                  </select>
+                  <input type="text" id="goal-title-in" style="flex:1; min-width:200px;" placeholder="달성하고자 하는 구체적인 목표 제목..." />
+                  <input type="date" id="goal-target-in" value="${getTodayStr()}" class="num" />
+                  <button class="btn btn-burgundy btn-sm" data-action="add-goal">+ 목표 추가</button>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                ${filtered.length ? filtered.map(g => {
+                  const acts = [...(g.actions || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+                  const dday = calcDDayText(g.targetDate);
+                  return `
+                    <div class="goal-card stack-sm">
+                      <div class="row" style="justify-content:space-between; align-items:flex-start;">
+                        <div class="stack-sm" style="gap:4px;">
+                          <div class="row" style="gap:5px;">
+                            <span class="badge badge-burgundy">${esc(g.category || '목표')}</span>
+                            ${g.role ? `<span class="badge badge-info">${esc(g.role)}</span>` : ''}
+                            ${dday ? `<span class="badge ${dday.startsWith('D+') ? 'badge-danger' : 'badge-gold'} num">${dday}</span>` : ''}
+                          </div>
+                          <strong style="font-size:16px; color:var(--navy);">${esc(g.title)}</strong>
+                        </div>
+                        <div class="row" style="gap:5px;">
+                          <span class="badge badge-success num" style="font-size:12.5px; padding:3px 9px;">${g.progress || 0}%</span>
+                          <button class="btn btn-ghost btn-xs no-print" style="color:var(--danger);" data-action="delete-goal" data-id="${g.id}">삭제</button>
+                        </div>
+                      </div>
+
+                      <div class="row" style="justify-content:space-between; font-size:12px; color:var(--ink-muted);">
+                        <span class="num">목표 기한: ${esc(g.targetDate || '미지정')}</span>
+                        <span class="num">실천 ${acts.filter(a => a.done).length} / ${acts.length} 완료</span>
+                      </div>
+                      <div class="progress-track" style="width:100%; height:9px;"><div class="progress-fill" style="width:${g.progress || 0}%"></div></div>
+
+                      <div class="row no-print" style="margin-top:6px; gap:6px;">
+                        <input type="date" id="ga-date-${g.id}" value="${getTodayStr()}" class="num" style="font-size:12px; padding:5px 7px;" />
+                        <input type="text" id="ga-text-${g.id}" style="flex:1; min-width:0; font-size:13px; padding:5px 8px;" placeholder="일자별 실천사항 입력..." />
+                        <button class="btn btn-primary btn-xs" data-action="add-goal-action" data-id="${g.id}">+ 추가</button>
+                      </div>
+
+                      <div class="stack-sm" style="margin-top:4px;">
+                        ${acts.length ? acts.map(a => {
+                          const dw = a.date ? DOW_KR[getDowIdx(a.date)] : '';
+                          return `
+                            <div class="goal-action-item">
+                              <button class="weekly-chk ${a.done ? 'done' : ''}" data-action="toggle-goal-action" data-goal-id="${g.id}" data-action-id="${a.id}">${a.done ? '●' : ''}</button>
+                              <button class="badge badge-muted num" data-action="goto-daily-date" data-date="${a.date}" title="해당 날짜 일일 계획으로 이동">${esc(a.date)} (${dw})</button>
+                              <span class="full-text ${a.done ? 'task-done-text' : ''}" style="flex:1; font-weight:600;">${esc(a.text)}</span>
+                              <button class="no-print" style="color:var(--ink-light);" data-action="delete-goal-action" data-goal-id="${g.id}" data-action-id="${a.id}">✕</button>
+                            </div>`;
+                        }).join('') : `<div class="card-sub" style="padding:6px 2px;">아직 등록된 일자별 실천사항이 없습니다.</div>`}
+                      </div>
+                    </div>`;
+                }).join('') : `<div class="card" style="grid-column:1/-1;"><div class="card-sub">등록된 목표가 없습니다. 상단에서 새 목표를 추가해 보세요.</div></div>`}
               </div>
             </div>
           </div>`;
@@ -2385,7 +2663,7 @@
       }
 
       /* =======================================================================
-         14. [모듈 10] 연락처
+         14. [모듈 10] 소통 채널 (연락처)
       ======================================================================= */
       function renderContactsView(root) {
         const groups = ['전체', '가족/지인', '업무', '거래처', '기타'];
@@ -2402,7 +2680,7 @@
           <div class="view-header">
             <div class="view-title-wrap">
               ${mobileMenuBtnHtml()}
-              <span class="view-title">연락처</span>
+              <span class="view-title">소통 채널</span>
               <span class="badge badge-muted num">${list.length}명</span>
             </div>
             <div class="row no-print">
@@ -2462,88 +2740,288 @@
       }
 
       /* =======================================================================
-         15. [모듈 11] 고객상담관리 (CRM)
+         15. [모듈 11] 고객 관리 (4대 업무영역 표준 양식 반영 CRM)
       ======================================================================= */
       const CRM_SCHEMAS = {
-        '학생등록 상담': [
-          { k: 'clientName', label: '학생명 *' },
-          { k: 'phone', label: '학부모 연락처' },
-          { k: 'f1', label: '학교 / 학년' },
-          { k: 'f2', label: '희망 과목' },
-          { k: 'f3', label: '현재 성적 / 특이사항' }
-        ],
-        '부동산 매물접수': [
-          { k: 'clientName', label: '의뢰인명 *' },
-          { k: 'phone', label: '연락처' },
-          { k: 'f1', label: '매물종류 / 거래유형' },
-          { k: 'f2', label: '소재지' },
-          { k: 'f3', label: '희망가격 / 조건' }
-        ],
-        '행정 사건접수': [
-          { k: 'clientName', label: '의뢰인명 *' },
-          { k: 'phone', label: '연락처' },
-          { k: 'f1', label: '사건유형' },
-          { k: 'f2', label: '관할기관' },
-          { k: 'f3', label: '기한 / 핵심쟁점' }
-        ],
-        '기타 상담': [
-          { k: 'clientName', label: '고객명 *' },
-          { k: 'phone', label: '연락처' },
-          { k: 'f1', label: '상담 주제' }
-        ]
+        '학원 상담 및 관리': {
+          sections: [
+            {
+              title: '1. 학생 및 학부모 기본 정보',
+              fields: [
+                { k: 'clientNo', label: '고객 번호' },
+                { k: 'consultDate', label: '상담일시', type: 'date' },
+                { k: 'tuition', label: '교습비 (납부일)' },
+                { k: 'clientName', label: '학생 성명 *' },
+                { k: 'schoolGrade', label: '학교 / 학년 / 계열(문·이과)' },
+                { k: 'studentPhone', label: '학생 연락처' },
+                { k: 'phone', label: '학부모 연락처 (관계)' },
+                { k: 'address', label: '거주지' }
+              ]
+            },
+            {
+              title: '2. 희망 수강 과목 및 이전 학습·성적 현황',
+              fields: [
+                { k: 'subjects', label: '수강 희망 과목 (수학/과학)' },
+                { k: 'purpose', label: '수강 목적 (내신/수능/선행/기초)' },
+                { k: 'prevStudy', label: '이전 학습방법 / 최근 학원명' },
+                { k: 'progress', label: '수학·과학 선행 진도 상황' },
+                { k: 'recentScore', label: '최근 내신·모의고사 성적' },
+                { k: 'weakness', label: '학생 취약점 (학부모 판단)' }
+              ]
+            },
+            {
+              title: '3. 학원 종합 진단 · 반 배정 · 등록 후 관리',
+              fields: [
+                { k: 'levelTest', label: '레벨테스트 여부 및 점수(수/과)' },
+                { k: 'diagnosis', label: '테스트 분석 및 원장 진단' },
+                { k: 'classAssign', label: '반 배정 / 등원일 / 시작일 / 요일·시간' },
+                { k: 'conclusion', label: '등록 결론 (당일등록/보류/미등록)' },
+                { k: 'parentReq', label: '학부모 요구사항 / 합의 지도사항' },
+                { k: 'postMgmt', label: '등록 후 관리 (적응도/성적/목표대학·학과)' }
+              ]
+            }
+          ],
+          checklist: [
+            '레벨테스트 실시 및 분석',
+            '반 배정 및 시간표 안내',
+            '교습비 납부 확인',
+            '초기 적응도 및 출결 점검',
+            '1차 정기 상담 완료',
+            '내신/모의 성적 및 진학 목표 기록'
+          ]
+        },
+        '부동산 매물접수': {
+          sections: [
+            {
+              title: '1. 의뢰인 및 물건 기본 정보',
+              fields: [
+                { k: 'clientNo', label: '고객 번호' },
+                { k: 'consultDate', label: '접수일자', type: 'date' },
+                { k: 'clientName', label: '의뢰인 성명 *' },
+                { k: 'clientType', label: '의뢰인 구분 (소유자/대리인/세입자)' },
+                { k: 'phone', label: '연락처' },
+                { k: 'address', label: '매물 소재지' }
+              ]
+            },
+            {
+              title: '2. 물건 종류 · 거래 조건 · 상태',
+              fields: [
+                { k: 'propType', label: '물건종류 (아파트/빌라·주택/상가/토지)' },
+                { k: 'areaFloor', label: '면적 (공급/전용 ㎡) 및 층수' },
+                { k: 'dealType', label: '거래종류 (매매/전세/월세/단기)' },
+                { k: 'price', label: '희망가격 (매매·보증금 / 월세)' },
+                { k: 'resident', label: '현 거주자 / 만기일 / 입주가능일' },
+                { k: 'spec', label: '방·욕실 / 방향 / 주차 / 난방 / 수리여부' }
+              ]
+            },
+            {
+              title: '3. 공부 확인 · 현장 점검 · 종합 의견',
+              fields: [
+                { k: 'registry', label: '공부확인 (소유자일치/위반건축물/융자액)' },
+                { k: 'mgmtFee', label: '관리비(포함내역) 및 기본 옵션' },
+                { k: 'defect', label: '누수·결로·하자 여부 및 특별 요청사항' },
+                { k: 'inspectInfo', label: '점검일시 / 날씨·채광 / 외부·공용 상태' },
+                { k: 'interiorCheck', label: '내부 점검 (수압·배수/보일러·창호/마감재)' },
+                { k: 'location', label: '주변환경 (교통/학군/상권/혐오시설)' },
+                { k: 'opinion', label: '브리핑 소구점(장점) / 단점 방어논리' },
+                { k: 'followUpDate', label: '차후 연락일' }
+              ]
+            }
+          ],
+          checklist: [
+            '등기부·건축물대장 소유자 및 위반여부 확인',
+            '외벽·복도·승강기·주차장·보안 공용 점검',
+            '수압·배수 (싱크대/세면대/양변기) 점검',
+            '누수·결로 (베란다/천장/장판) 점검',
+            '보일러 연식·에어컨·창호·마감재 점검',
+            '대중교통·학군·상권 입지 확인'
+          ]
+        },
+        '매수신청 대리': {
+          sections: [
+            {
+              title: '1. 의뢰인 정보 및 투자 방향성',
+              fields: [
+                { k: 'clientNo', label: '고객 번호' },
+                { k: 'consultDate', label: '상담일시', type: 'date' },
+                { k: 'clientName', label: '의뢰인 성명 *' },
+                { k: 'phone', label: '연락처' },
+                { k: 'address', label: '거주지' },
+                { k: 'experience', label: '경매 경험 (입문/패찰/낙찰 횟수)' },
+                { k: 'purpose', label: '취득 목적 (실거주/임대/단기차익/사업)' },
+                { k: 'targetArea', label: '관심 지역 (1·2·3순위)' },
+                { k: 'targetType', label: '대상 물건 종류' },
+                { k: 'caseNo', label: '사건번호 / 물건번호 / 입찰예정일' }
+              ]
+            },
+            {
+              title: '2. 자본 · 금융구조 및 리스크 분석',
+              fields: [
+                { k: 'capital', label: '순수 가용 자본 / 예상 대출 한도(%)' },
+                { k: 'maxBid', label: '최대 입찰 가능액 (자본+대출)' },
+                { k: 'cashFlow', label: '월 감당 가능 이자 / 생계 안전도' },
+                { k: 'fundingPlan', label: '자금 조달 계획 (처분·예적금 만기 등)' },
+                { k: 'riskProfile', label: '목표 할인율·수익률 / 명도저항도 / 특수물건' }
+              ]
+            },
+            {
+              title: '3. 대리인 종합 평가 및 사건 검토',
+              fields: [
+                { k: 'proposal', label: '제안 내용 / 주요 위험 요소 / 추가 조사' },
+                { k: 'evalInternal', label: '의뢰인 성향·진정성 및 구조적 타당성 평가' },
+                { k: 'conclusion', label: '최종 수임 결론 (수임/보류/거절)' },
+                { k: 'followUpDate', label: '차후 연락일' }
+              ]
+            }
+          ],
+          checklist: [
+            '1. 의뢰인 본인 및 의사 확인',
+            '2. 업무 범위와 수임 조건 확인',
+            '3. 사건 및 매각물건 정보 확인',
+            '4. 등기·공부·현황 자료 검토',
+            '5. 권리관계 및 인수 가능 사항 검토',
+            '6. 현장조사 및 물건 상태 확인',
+            '7. 입찰 관련 서류 및 보증금 확인',
+            '8. 법정 절차와 입찰기일·장소 재확인',
+            '9. 적법한 범위에서 매수신청대리 수행',
+            '10. 결과 안내·비용 정산 및 사후 정리'
+          ]
+        },
+        '행정사 접수·진행': {
+          sections: [
+            {
+              title: '1. 의뢰인 및 사건 기본 정보',
+              fields: [
+                { k: 'clientNo', label: '고객 번호' },
+                { k: 'consultDate', label: '상담일시', type: 'date' },
+                { k: 'clientName', label: '의뢰인 성명(법인명) *' },
+                { k: 'phone', label: '연락처' },
+                { k: 'address', label: '주소' },
+                { k: 'agency', label: '관할 관청 (시청/구청/출입국 등)' },
+                { k: 'workCategory', label: '업무 분류 (인허가/행정심판/출입국/기타)' }
+              ]
+            },
+            {
+              title: '2. 사실관계 · 행정사 검토 의견 · 비용',
+              fields: [
+                { k: 'facts', label: '상담 내용 (처분 경위 / 신청 목적)' },
+                { k: 'reviewOpinion', label: '검토 의견 (관련 법령·쟁점·구비서류)' },
+                { k: 'feeInfo', label: '비용 안내 (착수금 / 성공보수 / 실비)' },
+                { k: 'conclusion', label: '결론 (수임계약/보류/타자격사 이관/거절)' },
+                { k: 'postInfo', label: '사후 관리 (고객안내/미결사항/후속연락일/종료일)' }
+              ]
+            }
+          ],
+          checklist: [
+            '1. 상담 및 사실관계 확인',
+            '2. 자료 검토 및 법령 확인',
+            '3. 업무 범위 확정',
+            '4. 위임장 및 수임 계약 체결',
+            '5. 서류 작성 및 관할관청 제출',
+            '6. 보완 요청 대응 및 추가 소명자료 제출',
+            '7. 처리 결과 안내',
+            '8. 사건 종결 및 자료 보관·파기 관리'
+          ]
+        },
+        '기타 상담': {
+          sections: [
+            {
+              title: '기본 상담 정보',
+              fields: [
+                { k: 'clientNo', label: '고객 번호' },
+                { k: 'consultDate', label: '상담일시', type: 'date' },
+                { k: 'clientName', label: '고객명 *' },
+                { k: 'phone', label: '연락처' },
+                { k: 'f1', label: '상담 주제' },
+                { k: 'followUpDate', label: '차후 연락일' }
+              ]
+            }
+          ],
+          checklist: []
+        }
       };
 
-      let crmFormType = '학생등록 상담';
+      function getCrmSchema(type) {
+        if (CRM_SCHEMAS[type]) return CRM_SCHEMAS[type];
+        if (type === '학생등록 상담') return CRM_SCHEMAS['학원 상담 및 관리'];
+        if (type === '행정 사건접수') return CRM_SCHEMAS['행정사 접수·진행'];
+        return CRM_SCHEMAS['기타 상담'];
+      }
+
+      let crmFormType = '학원 상담 및 관리';
 
       function renderCrmView(root) {
         const types = ['전체', ...Object.keys(CRM_SCHEMAS)];
-        const list = (appData.consultations || []).filter(c => crmTypeFilter === '전체' || c.type === crmTypeFilter);
+        const list = (appData.consultations || []).filter(c => {
+          if (crmTypeFilter === '전체') return true;
+          if (c.type === crmTypeFilter) return true;
+          if (crmTypeFilter === '학원 상담 및 관리' && c.type === '학생등록 상담') return true;
+          if (crmTypeFilter === '행정사 접수·진행' && c.type === '행정 사건접수') return true;
+          return false;
+        });
         if (!activeCrmId && list.length) activeCrmId = list[0].id;
         const sel = list.find(c => c.id === activeCrmId) || list[0] || null;
         if (sel) activeCrmId = sel.id;
 
-        const formFields = CRM_SCHEMAS[crmFormType] || CRM_SCHEMAS['기타 상담'];
+        const activeFormSchema = getCrmSchema(crmFormType);
+        const selSchema = sel ? getCrmSchema(sel.type) : null;
 
         root.innerHTML = `
           <div class="view-header">
             <div class="view-title-wrap">
               ${mobileMenuBtnHtml()}
-              <span class="view-title">고객상담관리 (CRM)</span>
+              <span class="view-title">고객 관리</span>
               <span class="badge badge-burgundy num">${list.length}건</span>
             </div>
-            <div class="tabs no-print">
-              ${types.map(t => `<button class="tab-btn ${crmTypeFilter === t ? 'active' : ''}" data-action="set-crm-filter" data-type="${t}">${t}</button>`).join('')}
+            <div class="row no-print">
+              <div class="tabs">
+                ${types.map(t => `<button class="tab-btn ${crmTypeFilter === t ? 'active' : ''}" data-action="set-crm-filter" data-type="${t}">${t}</button>`).join('')}
+              </div>
+              <button class="btn btn-burgundy btn-sm" data-action="toggle-crm-form">${crmFormOpen ? '접수 양식 닫기' : '+ 신규 상담 접수'}</button>
             </div>
           </div>
           <div class="view-body">
             <div class="container stack">
-              <div class="card no-print">
-                <div class="card-header">
-                  <div class="card-title">신규 상담 접수</div>
-                  <select id="crm-form-type-sel">
-                    ${Object.keys(CRM_SCHEMAS).map(t => `<option value="${t}" ${crmFormType === t ? 'selected' : ''}>${t}</option>`).join('')}
-                  </select>
-                </div>
-                <div class="grid-3">
-                  ${formFields.map(f => `<input type="text" id="crm-in-${f.k}" placeholder="${f.label}" />`).join('')}
-                  <select id="crm-in-status"><option value="접수">접수</option><option value="진행중">진행중</option><option value="완료">완료</option><option value="보류">보류</option></select>
-                </div>
-                <textarea id="crm-in-summary" style="margin-top:8px; min-height:60px;" placeholder="초기 상담 내용을 상세히 기록하세요..."></textarea>
-                <div style="margin-top:8px; text-align:right;">
-                  <button class="btn btn-burgundy btn-sm" data-action="add-crm-item">상담 접수 등록</button>
-                </div>
-              </div>
+              ${crmFormOpen ? `
+                <div class="card no-print">
+                  <div class="card-header">
+                    <div class="card-title">신규 고객 상담 접수 (${esc(crmFormType)})</div>
+                    <div class="row">
+                      <select id="crm-form-type-sel" style="font-weight:700;">
+                        ${Object.keys(CRM_SCHEMAS).map(t => `<option value="${t}" ${crmFormType === t ? 'selected' : ''}>${t}</option>`).join('')}
+                      </select>
+                      <select id="crm-in-status">
+                        <option value="접수">접수</option><option value="진행중">진행중</option><option value="완료">완료</option><option value="보류">보류</option>
+                      </select>
+                    </div>
+                  </div>
+                  ${activeFormSchema.sections.map(sec => `
+                    <div class="crm-sec-title">${sec.title}</div>
+                    <div class="grid-3" style="margin-top:6px;">
+                      ${sec.fields.map(f => `
+                        <label class="stack-sm" style="gap:3px;">
+                          <span class="card-sub" style="font-size:11.5px; font-weight:700;">${f.label}</span>
+                          <input type="${f.type === 'date' ? 'date' : 'text'}" id="crm-in-${f.k}" value="${f.type === 'date' ? getTodayStr() : ''}" placeholder="${f.label}" />
+                        </label>`).join('')}
+                    </div>`).join('')}
+                  <div class="crm-sec-title">초기 상담 요약 및 특이사항</div>
+                  <textarea id="crm-in-summary" style="margin-top:6px; min-height:64px;" placeholder="초기 상담 내용 및 특이사항을 상세히 기록하세요..."></textarea>
+                  <div class="row" style="margin-top:10px; justify-content:flex-end;">
+                    <button class="btn btn-outline btn-sm" data-action="toggle-crm-form">취소</button>
+                    <button class="btn btn-burgundy btn-sm" data-action="add-crm-item">고객 상담 등록</button>
+                  </div>
+                </div>` : ''}
 
-              <div style="display:grid; grid-template-columns:300px 1fr; gap:14px; align-items:start;">
-                <div class="card stack-sm" style="max-height:60vh; overflow-y:auto;">
+              <div style="display:grid; grid-template-columns:280px 1fr; gap:14px; align-items:start;">
+                <div class="card stack-sm" style="max-height:72vh; overflow-y:auto;">
                   ${list.length ? list.map(c => `
                     <button style="text-align:left; padding:9px 10px; border-radius:8px; border:1px solid ${sel && sel.id === c.id ? 'var(--burgundy)' : '#ECEAE4'}; background:${sel && sel.id === c.id ? 'var(--burgundy-soft)' : 'var(--bg-subtle)'};" data-action="select-crm" data-id="${c.id}">
                       <div class="row" style="justify-content:space-between; margin-bottom:3px;">
-                        <strong style="font-size:13.5px;">${esc(c.data?.clientName || '고객')}</strong>
+                        <strong style="font-size:13.5px;">${esc(c.data?.clientName || '고객')} ${c.data?.clientNo ? `<span class="card-sub num">#${esc(c.data.clientNo)}</span>` : ''}</strong>
                         <span class="badge ${c.status === '완료' ? 'badge-success' : c.status === '진행중' ? 'badge-info' : 'badge-gold'}">${esc(c.status)}</span>
                       </div>
-                      <div style="font-size:11.5px; color:var(--ink-muted);">${esc(c.type)} · ${esc(c.createdAt || '')}</div>
-                    </button>`).join('') : `<div class="card-sub">접수된 상담이 없습니다.</div>`}
+                      <div style="font-size:11.5px; color:var(--ink-muted);">${esc(c.type)} · ${esc(c.data?.consultDate || c.createdAt || '')}</div>
+                    </button>`).join('') : `<div class="card-sub">접수된 고객 상담이 없습니다.<br/>우측 상단 [+ 신규 상담 접수]를 눌러 등록하세요.</div>`}
                 </div>
 
                 <div class="card stack">
@@ -2562,39 +3040,62 @@
                           ${['접수', '진행중', '완료', '보류'].map(st => `<option value="${st}" ${sel.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                         </select>
                         <input type="date" id="crm-send-date" value="${getTodayStr()}" class="num" style="font-size:12px; padding:4px 6px;" />
-                        <button class="btn btn-gold btn-xs" data-action="send-crm-daily" data-id="${sel.id}">📅 일일 업무로 보내기</button>
+                        <button class="btn btn-gold btn-xs" data-action="send-crm-daily" data-id="${sel.id}">📅 일일 계획 전송</button>
                         <button class="btn btn-danger btn-xs" data-action="delete-crm" data-id="${sel.id}">삭제</button>
                       </div>
                     </div>
 
-                    <div class="grid-3">
-                      ${(CRM_SCHEMAS[sel.type] || CRM_SCHEMAS['기타 상담']).slice(2).map(f => `
-                        <div style="padding:8px; background:var(--bg-subtle); border-radius:6px;">
-                          <div style="font-size:11px; color:var(--ink-muted); font-weight:700;">${f.label}</div>
-                          <div class="full-text" style="font-weight:700; font-size:13px; margin-top:2px;">${esc(sel.data?.[f.k] || '-')}</div>
-                        </div>`).join('')}
+                    ${selSchema.sections.map(sec => `
+                      <div>
+                        <div class="crm-sec-title" style="margin-top:0;">${sec.title}</div>
+                        <div class="grid-3" style="margin-top:6px;">
+                          ${sec.fields.map(f => `
+                            <div style="padding:7px 9px; background:var(--bg-subtle); border-radius:6px;">
+                              <div style="font-size:11px; color:var(--ink-muted); font-weight:700; margin-bottom:2px;">${f.label}</div>
+                              <input type="${f.type === 'date' ? 'date' : 'text'}" data-action="edit-crm-field" data-id="${sel.id}" data-key="${f.k}" value="${esc(sel.data?.[f.k] || '')}" style="width:100%; background:transparent; border-color:transparent; padding:2px 0; font-weight:700; font-size:13px;" placeholder="-" />
+                            </div>`).join('')}
+                        </div>
+                      </div>`).join('')}
+
+                    ${selSchema.checklist && selSchema.checklist.length ? `
+                      <div>
+                        <div class="crm-sec-title" style="margin-top:0;">업무 진행 점검표 (${Object.values(sel.checks || {}).filter(Boolean).length}/${selSchema.checklist.length})</div>
+                        <div class="crm-check-grid" style="margin-top:6px;">
+                          ${selSchema.checklist.map((label, idx) => {
+                            const checked = Boolean(sel.checks && sel.checks[idx]);
+                            return `
+                              <label class="crm-check-item" data-action="toggle-crm-check" data-id="${sel.id}" data-idx="${idx}">
+                                <span class="weekly-chk ${checked ? 'done' : ''}">${checked ? '●' : ''}</span>
+                                <span class="${checked ? 'task-done-text' : ''}" style="font-weight:600;">${esc(label)}</span>
+                              </label>`;
+                          }).join('')}
+                        </div>
+                      </div>` : ''}
+
+                    <div>
+                      <div class="crm-sec-title" style="margin-top:0;">초기 상담 내용 및 특이사항</div>
+                      <textarea data-action="edit-crm-summary" data-id="${sel.id}" style="margin-top:6px; background:var(--bg-subtle);">${esc(sel.summary || '')}</textarea>
                     </div>
 
                     <div>
-                      <div style="font-size:12px; font-weight:800; color:var(--ink-muted); margin-bottom:4px;">초기 상담 내용</div>
-                      <textarea data-action="edit-crm-summary" data-id="${sel.id}" style="background:var(--bg-subtle);">${esc(sel.summary || '')}</textarea>
-                    </div>
-
-                    <div>
-                      <div style="font-size:12.5px; font-weight:800; color:var(--navy); margin-bottom:6px;">진행 · 후속 상담 이력 (${(sel.logs || []).length}건)</div>
-                      <div class="row no-print" style="margin-bottom:8px;">
-                        <input type="text" id="crm-log-in" style="flex:1;" placeholder="후속 상담·진행 이력 기록 후 Enter..." />
-                        <button class="btn btn-primary btn-sm" data-action="add-crm-log" data-id="${sel.id}">이력 추가</button>
+                      <div class="crm-sec-title" style="margin-top:0;">추가 상담 내용 및 사후 조치 기록 (${(sel.logs || []).length}건)</div>
+                      <div class="row no-print" style="margin:6px 0 8px;">
+                        <input type="text" id="crm-log-in" style="flex:2; min-width:180px;" placeholder="주요 사항 및 상담 내용 입력..." />
+                        <input type="text" id="crm-log-note" style="flex:1; min-width:100px;" placeholder="비고 (선택)" />
+                        <button class="btn btn-primary btn-sm" data-action="add-crm-log" data-id="${sel.id}">기록 추가</button>
                       </div>
                       <div class="stack-sm">
                         ${(sel.logs || []).map(l => `
                           <div style="padding:8px 10px; border-left:3px solid var(--gold); background:var(--bg-subtle); border-radius:6px;">
-                            <div class="num" style="font-size:11px; color:var(--ink-muted); font-weight:700;">${esc(l.at)}</div>
+                            <div class="row" style="justify-content:space-between;">
+                              <span class="num" style="font-size:11px; color:var(--ink-muted); font-weight:700;">${esc(l.at)}</span>
+                              ${l.note ? `<span class="badge badge-muted">${esc(l.note)}</span>` : ''}
+                            </div>
                             <div class="full-text" style="font-size:13px; margin-top:2px;">${esc(l.text)}</div>
-                          </div>`).join('') || `<div class="card-sub">후속 이력이 없습니다.</div>`}
+                          </div>`).join('') || `<div class="card-sub">추가 상담 및 사후 조치 기록이 없습니다.</div>`}
                       </div>
                     </div>
-                  ` : `<div class="card-sub">좌측에서 상담 건을 선택하세요.</div>`}
+                  ` : `<div class="card-sub">좌측에서 고객을 선택하거나 [+ 신규 상담 접수]를 눌러 등록하세요.</div>`}
                 </div>
               </div>
             </div>
@@ -2628,7 +3129,7 @@
           });
         });
         (appData.mission.goals || []).forEach(g => {
-          if ((g.title || '').toLowerCase().includes(term)) hits.push({ cat: '목표', title: g.title, view: 'mission' });
+          if ((g.title || '').toLowerCase().includes(term)) hits.push({ cat: '목표', title: g.title, view: 'goals' });
         });
         (appData.notes || []).forEach(n => {
           if ((n.title + ' ' + n.body + ' ' + n.tags).toLowerCase().includes(term)) hits.push({ cat: '노트', title: n.title || '제목 없음', view: 'notes', id: n.id });
@@ -2792,6 +3293,9 @@
           switchView('monthly'); return;
         }
         if (act === 'goto-mission') { switchView('mission'); return; }
+        if (act === 'goto-goals') { switchView('goals'); return; }
+        if (act === 'goto-results') { switchView('results'); return; }
+        if (act === 'goto-daily') { switchView('daily'); return; }
         if (act === 'search-jump') {
           document.getElementById('search-modal').classList.remove('open');
           if (el.dataset.date) currentDailyDate = el.dataset.date;
@@ -2804,7 +3308,7 @@
         if (act === 'daily-offset') { currentDailyDate = offsetDate(currentDailyDate, Number(el.dataset.delta)); renderCurrentView(); return; }
         if (act === 'daily-today') { currentDailyDate = getTodayStr(); renderCurrentView(); return; }
         if (act === 'cycle-quick-prio') {
-          currentQuickPrio = currentQuickPrio === 'A' ? 'B' : currentQuickPrio === 'B' ? 'C' : 'A';
+          currentQuickPrio = PRIO_LIST[(PRIO_LIST.indexOf(currentQuickPrio) + 1) % PRIO_LIST.length];
           renderCurrentView(); return;
         }
         if (act === 'add-daily-task') { addDailyTaskFromBar(); return; }
@@ -2816,9 +3320,11 @@
           saveData(); renderCurrentView(); return;
         }
         if (act === 'cycle-task-prio') {
-          const t = ensureDaily(currentDailyDate).tasks.find(x => x.id === el.dataset.id);
+          const d = ensureDaily(currentDailyDate);
+          const t = d.tasks.find(x => x.id === el.dataset.id);
           if (!t) return;
-          t.prio = t.prio === 'A' ? 'B' : t.prio === 'B' ? 'C' : 'A';
+          t.prio = PRIO_LIST[(PRIO_LIST.indexOf(t.prio) + 1) % PRIO_LIST.length];
+          t.seq = getNextSeqForPrio(d.tasks.filter(x => x.id !== t.id), t.prio);
           saveData(); renderCurrentView(); return;
         }
         if (act === 'delete-daily-task') {
@@ -2832,7 +3338,8 @@
           if (!yTasks.length) { showToast('어제 미완료 업무가 없습니다.'); return; }
           const cur = ensureDaily(currentDailyDate);
           yTasks.forEach(t => {
-            cur.tasks.push({ id: uid(), prio: t.prio, title: t.title, status: 'todo' });
+            const p = PRIO_ORDER[t.prio] ? t.prio : 'A';
+            cur.tasks.push({ id: uid(), prio: p, seq: getNextSeqForPrio(cur.tasks, p), title: t.title, status: 'todo' });
             t.status = 'moved';
           });
           saveData(); renderCurrentView();
@@ -2914,12 +3421,26 @@
           appData.mission.values = appData.mission.values.filter(x => x.id !== el.dataset.id);
           saveData(); renderCurrentView(); return;
         }
+        if (act === 'add-role') {
+          const title = document.getElementById('role-title-in')?.value.trim();
+          const desc = document.getElementById('role-desc-in')?.value.trim();
+          if (!title) return;
+          if (!Array.isArray(appData.mission.roles)) appData.mission.roles = [];
+          appData.mission.roles.push({ id: uid(), title, desc });
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'delete-role') {
+          appData.mission.roles = (appData.mission.roles || []).filter(x => x.id !== el.dataset.id);
+          saveData(); renderCurrentView(); return;
+        }
+        if (act === 'set-goal-cat') { goalCatFilter = el.dataset.cat; renderCurrentView(); return; }
         if (act === 'add-goal') {
           const category = document.getElementById('goal-cat-in')?.value;
+          const role = document.getElementById('goal-role-in')?.value || '';
           const title = document.getElementById('goal-title-in')?.value.trim();
           const targetDate = document.getElementById('goal-target-in')?.value;
           if (!title) return;
-          appData.mission.goals.push({ id: uid(), category, title, targetDate, progress: 0, actions: [] });
+          appData.mission.goals.push({ id: uid(), category, role, title, targetDate, progress: 0, actions: [] });
           saveData(); renderCurrentView(); return;
         }
         if (act === 'delete-goal') {
@@ -3072,39 +3593,58 @@
         }
 
         if (act === 'set-crm-filter') { crmTypeFilter = el.dataset.type; activeCrmId = null; renderCurrentView(); return; }
+        if (act === 'toggle-crm-form') { crmFormOpen = !crmFormOpen; renderCurrentView(); return; }
         if (act === 'select-crm') { activeCrmId = el.dataset.id; renderCurrentView(); return; }
         if (act === 'add-crm-item') {
-          const fields = CRM_SCHEMAS[crmFormType] || [];
+          const schema = getCrmSchema(crmFormType);
           const data = {};
-          fields.forEach(f => { data[f.k] = document.getElementById('crm-in-' + f.k)?.value.trim() || ''; });
-          if (!data.clientName) { showToast('고객/학생/의뢰인명을 입력하세요.'); return; }
+          schema.sections.forEach(sec => {
+            sec.fields.forEach(f => {
+              data[f.k] = document.getElementById('crm-in-' + f.k)?.value.trim() || '';
+            });
+          });
+          if (!data.clientName) { showToast('학생/의뢰인/고객 성명을 입력하세요.'); return; }
           const item = {
             id: uid(), type: crmFormType,
             status: document.getElementById('crm-in-status')?.value || '접수',
             data,
+            checks: {},
             summary: document.getElementById('crm-in-summary')?.value.trim() || '',
             logs: [], createdAt: getTodayStr()
           };
           appData.consultations.unshift(item);
           activeCrmId = item.id;
           crmTypeFilter = '전체';
+          crmFormOpen = false;
+          saveData(); renderCurrentView();
+          showToast('고객 상담이 등록되었습니다.');
+          return;
+        }
+        if (act === 'toggle-crm-check') {
+          const c = appData.consultations.find(x => x.id === el.dataset.id);
+          if (!c) return;
+          if (!c.checks) c.checks = {};
+          const idx = el.dataset.idx;
+          c.checks[idx] = !c.checks[idx];
           saveData(); renderCurrentView(); return;
         }
         if (act === 'add-crm-log') {
           const c = appData.consultations.find(x => x.id === el.dataset.id);
           const text = document.getElementById('crm-log-in')?.value.trim();
+          const note = document.getElementById('crm-log-note')?.value.trim() || '';
           if (!c || !text) return;
           if (!Array.isArray(c.logs)) c.logs = [];
-          c.logs.unshift({ id: uid(), at: `${getTodayStr()} ${getNowTimeStr()}`, text });
+          c.logs.unshift({ id: uid(), at: `${getTodayStr()} ${getNowTimeStr()}`, text, note });
           saveData(); renderCurrentView(); return;
         }
         if (act === 'send-crm-daily') {
           const c = appData.consultations.find(x => x.id === el.dataset.id);
           const targetDate = document.getElementById('crm-send-date')?.value || getTodayStr();
           if (!c) return;
-          ensureDaily(targetDate).tasks.push({ id: uid(), prio: 'A', title: `[${c.type}] ${c.data?.clientName || '고객'} 후속 상담`, status: 'todo' });
+          const d = ensureDaily(targetDate);
+          d.tasks.push({ id: uid(), prio: 'A', seq: getNextSeqForPrio(d.tasks, 'A'), title: `[${c.type}] ${c.data?.clientName || '고객'} 후속 상담`, status: 'todo' });
           saveData();
-          showToast(`${targetDate} 일일 A등급 업무로 등록되었습니다.`);
+          showToast(`${targetDate} 일일 계획 A등급 업무로 등록되었습니다.`);
           return;
         }
         if (act === 'delete-crm') {
@@ -3126,6 +3666,10 @@
         if (act === 'edit-task-title') {
           const t = ensureDaily(currentDailyDate).tasks.find(x => x.id === el.dataset.id);
           if (t) { t.title = el.value; saveData(); }
+        } else if (act === 'edit-task-seq') {
+          const t = ensureDaily(currentDailyDate).tasks.find(x => x.id === el.dataset.id);
+          const val = parseInt(el.value, 10);
+          if (t && val >= 1) { t.seq = val; saveData(); }
         } else if (act === 'edit-timeblock') {
           ensureDaily(currentDailyDate).timeblocks[el.dataset.hour] = el.value;
           saveData();
@@ -3150,6 +3694,12 @@
         } else if (act === 'edit-val-desc') {
           const v = appData.mission.values.find(x => x.id === el.dataset.id);
           if (v) { v.desc = el.value; saveData(); }
+        } else if (act === 'edit-role-title') {
+          const r = (appData.mission.roles || []).find(x => x.id === el.dataset.id);
+          if (r) { r.title = el.value; saveData(); }
+        } else if (act === 'edit-role-desc') {
+          const r = (appData.mission.roles || []).find(x => x.id === el.dataset.id);
+          if (r) { r.desc = el.value; saveData(); }
         } else if (act === 'edit-note-title') {
           const n = appData.notes.find(x => x.id === el.dataset.id);
           if (n) { n.title = el.value; n.updatedAt = getTodayStr(); saveData(); }
@@ -3165,6 +3715,13 @@
         } else if (act === 'edit-crm-summary') {
           const c = appData.consultations.find(x => x.id === el.dataset.id);
           if (c) { c.summary = el.value; saveData(); }
+        } else if (act === 'edit-crm-field') {
+          const c = appData.consultations.find(x => x.id === el.dataset.id);
+          if (c) {
+            if (!c.data) c.data = {};
+            c.data[el.dataset.key] = el.value;
+            saveData();
+          }
         }
       }
 
@@ -3175,7 +3732,9 @@
         if (el.id === 'crm-form-type-sel') { crmFormType = el.value; renderCurrentView(); return; }
 
         const act = el.dataset.action;
-        if (act === 'assign-task-time' && el.value) {
+        if (act === 'edit-task-seq') {
+          renderCurrentView();
+        } else if (act === 'assign-task-time' && el.value) {
           const d = ensureDaily(currentDailyDate);
           const t = d.tasks.find(x => x.id === el.dataset.id);
           if (t) {
@@ -3188,9 +3747,10 @@
           const wk = ensureWeek(getMondayOf(currentWeekAnchor));
           const r = wk.rocks.find(x => x.id === el.dataset.id);
           if (r) {
-            ensureDaily(el.value).tasks.push({ id: uid(), prio: 'A', title: `[${r.role}] ${r.goal}`, status: 'todo' });
+            const d = ensureDaily(el.value);
+            d.tasks.push({ id: uid(), prio: 'A', seq: getNextSeqForPrio(d.tasks, 'A'), title: `[${r.role}] ${r.goal}`, status: 'todo' });
             saveData(); renderCurrentView();
-            showToast(`${el.value} 일일 A등급 업무로 전송되었습니다.`);
+            showToast(`${el.value} 일일 계획 A등급 업무로 전송되었습니다.`);
           }
         } else if (act === 'change-crm-status') {
           const c = appData.consultations.find(x => x.id === el.dataset.id);
@@ -3207,27 +3767,31 @@
           e.preventDefault();
           const title = el.value.trim();
           if (!title) return;
-          ensureDaily(el.dataset.date).tasks.push({ id: uid(), prio: 'A', title, status: 'todo' });
+          const d = ensureDaily(el.dataset.date);
+          d.tasks.push({ id: uid(), prio: 'A', seq: getNextSeqForPrio(d.tasks, 'A'), title, status: 'todo' });
           el.value = '';
           saveData(); renderCurrentView();
         } else if (el.id === 'crm-log-in' && activeCrmId) {
           e.preventDefault();
           const c = appData.consultations.find(x => x.id === activeCrmId);
           const text = el.value.trim();
+          const note = document.getElementById('crm-log-note')?.value.trim() || '';
           if (!c || !text) return;
           if (!Array.isArray(c.logs)) c.logs = [];
-          c.logs.unshift({ id: uid(), at: `${getTodayStr()} ${getNowTimeStr()}`, text });
+          c.logs.unshift({ id: uid(), at: `${getTodayStr()} ${getNowTimeStr()}`, text, note });
           saveData(); renderCurrentView();
         }
       }
 
       function addDailyTaskFromBar() {
         const inp = document.getElementById('daily-quick-task');
+        const seqInp = document.getElementById('daily-quick-seq');
         const hr = document.getElementById('daily-quick-hour')?.value || '';
         const title = inp?.value.trim();
         if (!title) return;
         const day = ensureDaily(currentDailyDate);
-        day.tasks.push({ id: uid(), prio: currentQuickPrio, title, status: 'todo' });
+        const seqVal = parseInt(seqInp?.value, 10) || getNextSeqForPrio(day.tasks, currentQuickPrio);
+        day.tasks.push({ id: uid(), prio: currentQuickPrio, seq: seqVal, title, status: 'todo' });
         if (hr) {
           const prev = day.timeblocks[hr] || '';
           day.timeblocks[hr] = prev ? `${prev} / ${title}` : title;
